@@ -30,10 +30,11 @@ OUT = os.path.join(os.path.dirname(__file__), "..", "krateo-marketplace-catalog"
 # the platform's own charts (engine, portal, agents, operators). They must not appear as marketplace
 # tiles. Keep this list in sync if platform charts are (de)published to the blueprints repo.
 PLATFORM_LEAVES = {
-    "clickhouse-mcp-server", "clickhouse-operator", "fetch-mcp-server", "hyperdx-provider",
-    "installer", "kagent", "krateo-ansible-to-operator-agent", "krateo-authn", "krateo-autopilot",
-    "krateo-code-analysis-agent", "krateo-core-provider", "krateo-frontend", "krateo-frontend-crd", "krateo-oasgen-provider",
-    "krateo-snowplow", "krateo-tf-provider-to-operator-agent", "krateo-tf-to-helm-agent",
+    "clickhouse-mcp-server", "clickhouse-operator", "fetch-mcp-server", "hyperdx-provider", "installer",
+    "kagent", "krateo-ansible-to-operator-agent", "krateo-authn", "krateo-authn-crd", "krateo-autopilot",
+    "krateo-code-analysis-agent", "krateo-core-provider", "krateo-core-provider-crd", "krateo-frontend",
+    "krateo-frontend-crd", "krateo-oasgen-provider", "krateo-oasgen-provider-crd", "krateo-snowplow",
+    "krateo-snowplow-crd", "krateo-tf-provider-to-operator-agent", "krateo-tf-to-helm-agent",
     "mongodb-operator", "portal",
 }
 
