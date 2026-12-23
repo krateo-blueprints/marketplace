@@ -18,7 +18,7 @@ Run from the repo root:  python3 hack/build-index.py
 """
 import json
 import os
-import sys
+import re
 import urllib.request
 
 import yaml  # PyYAML
@@ -30,39 +30,76 @@ OUT = os.path.join(os.path.dirname(__file__), "..", "krateo-marketplace-catalog"
 # the platform's own charts (engine, portal, agents, operators). They must not appear as marketplace
 # tiles. Keep this list in sync if platform charts are (de)published to the blueprints repo.
 PLATFORM_LEAVES = {
-    "clickhouse-mcp-server", "clickhouse-operator", "fetch-mcp-server", "hyperdx-provider",
-    "installer", "kagent", "krateo-ansible-to-operator-agent", "krateo-authn", "krateo-autopilot",
-    "krateo-code-analysis-agent", "krateo-core-provider", "krateo-frontend", "krateo-oasgen-provider",
-    "krateo-snowplow", "krateo-tf-provider-to-operator-agent", "krateo-tf-to-helm-agent",
+    "clickhouse-mcp-server", "clickhouse-operator", "fetch-mcp-server", "hyperdx-provider", "installer",
+    "kagent", "krateo-ansible-to-operator-agent", "krateo-authn", "krateo-authn-crd", "krateo-autopilot",
+    "krateo-code-analysis-agent", "krateo-core-provider", "krateo-core-provider-crd", "krateo-frontend",
+    "krateo-frontend-crd", "krateo-oasgen-provider", "krateo-oasgen-provider-crd", "krateo-snowplow",
+    "krateo-snowplow-crd", "krateo-tf-provider-to-operator-agent", "krateo-tf-to-helm-agent",
     "mongodb-operator", "portal",
 }
 
 
-def build(sub, fn):
-    raw = urllib.request.urlopen(f"{BASE}/{sub}/index.yaml", timeout=30).read()
-    idx = yaml.safe_load(raw)
-    entries = idx.get("entries", {})
-    before = len(entries)
-    removed = sorted(k for k in list(entries) if k in PLATFORM_LEAVES)
-    for k in removed:
-        del entries[k]
-    os.makedirs(OUT, exist_ok=True)
-    payload = json.dumps(idx, separators=(",", ":"), sort_keys=True)
-    with open(os.path.join(OUT, fn), "w") as f:
-        f.write(payload)
-    print(f"  {sub}: {before} -> {len(entries)} entries (curated {len(removed)}) | {fn} {len(payload)} bytes")
-    return len(payload)
+# Charts that are given up, waiting for their removal from the index. A platform without internet access shows only this
+# copy, so they have to be gone from here before their downloads are deleted.
+RETIRED = {
+    "aws-elasticsearchservice-elasticsearchdomain", "clickhouse-operator", "elasticsearchservice-chart",
+    "krateo-aws-ack-elasticsearchservice", "krateo-aws-ack-elasticsearchservice-crds",
+    "otel-collector-daemonset", "otel-collector-deployment", "rancher-installer",
+}
+
+# What the portal never reads. The whole copy has to fit into one ConfigMap, so nothing unread is kept.
+DROP_FIELDS = {"icon"}
+DROP_ANNOTATIONS = "org.opencontainers.image."
+
+# Kubernetes refuses a ConfigMap whose data is larger than 1 MiB. Stop earlier, so that a few more charts still fit.
+LIMIT = 1024 * 1024
+STOP_AT = LIMIT * 95 // 100
+
+
+def semver(entry):
+    m = re.fullmatch(r"v?(\d+)\.(\d+)\.(\d+)(?:\+.*)?", str(entry.get("version")))
+    return tuple(int(x) for x in m.groups()) if m else None
+
+
+def shorten(entry):
+    out = {k: v for k, v in entry.items() if k not in DROP_FIELDS}
+    if out.get("annotations"):
+        out["annotations"] = {k: v for k, v in out["annotations"].items() if not k.startswith(DROP_ANNOTATIONS)}
+    out["urls"] = (out.get("urls") or [])[:1]  # the portal reads the first address only
+    return out
+
+
+def curate(idx):
+    """The newest version of every chart that belongs in the Marketplace. Returns the index and what was left out."""
+    left_out, entries = [], {}
+    for name, versions in (idx.get("entries") or {}).items():
+        released = [v for v in versions if semver(v)]
+        if name in PLATFORM_LEAVES or name in RETIRED or not released:
+            left_out.append(name)
+            continue
+        entries[name] = [shorten(max(released, key=semver))]
+    if not entries:
+        raise SystemExit("the index has no charts: refusing to write an empty catalogue")
+    return {**idx, "entries": entries}, sorted(left_out)
 
 
 def main():
-    total = 0
-    total += build("blueprints", "blueprints-index.json")
-    total += build("operators", "operators-index.json")
-    # k8s ConfigMap hard limit is 1 MiB across all keys + metadata; warn well before.
-    limit = 1024 * 1024
-    print(f"  combined: {total} bytes ({100 * total // limit}% of the 1 MiB ConfigMap limit)")
-    if total > int(limit * 0.8):
-        print("  WARN: catalog is >80% of the ConfigMap limit — prune fields or split per-source", file=sys.stderr)
+    total, files = 0, {}
+    for sub in ("blueprints", "operators"):
+        with urllib.request.urlopen(f"{BASE}/{sub}/index.yaml", timeout=60) as r:
+            idx = yaml.load(r.read(), Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader))
+        out, left_out = curate(idx)
+        files[sub] = json.dumps(out, separators=(",", ":"), sort_keys=True, default=str, ensure_ascii=False)
+        size = len(files[sub].encode())
+        total += size
+        print(f"  {sub}: {len(idx['entries'])} -> {len(out['entries'])} charts, {size} bytes; left out: {', '.join(left_out) or 'none'}")
+    print(f"  together: {total} bytes, {100 * total // LIMIT}% of what one ConfigMap holds")
+    if total > STOP_AT:
+        raise SystemExit(f"more than {STOP_AT} bytes: drop another field or split the catalogue. Nothing was written")
+    os.makedirs(OUT, exist_ok=True)
+    for sub, text in files.items():
+        with open(os.path.join(OUT, f"{sub}-index.json"), "w", encoding="utf-8") as f:
+            f.write(text)
 
 
 if __name__ == "__main__":

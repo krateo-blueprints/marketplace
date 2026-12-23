@@ -22,16 +22,22 @@ YAML→JSON an in-cluster ConfigMap read (that conversion is external-`endpointR
 on an external Pages host and makes the marketplace work behind a mirror.
 
 ## Curation
-`hack/build-index.py` regenerates the two JSON files from the live indexes and **removes platform-
-component leftovers** (the engine/portal/agents/operators charts that share the blueprints Helm repo but
-are not installable blueprints — see `PLATFORM_LEAVES` in the script). Entry `urls[]` are kept **as-is**;
-air-gap mirrorability is handled downstream by the installer's `registries[]` source→mirror base-rewrite,
-not by rewriting urls here.
+`hack/build-index.py` regenerates the two JSON files from the live indexes. It keeps the **newest version of every chart** and
+leaves out:
+- the platform's own charts, which share the index but aren't installed from the Marketplace (`PLATFORM_LEAVES`)
+- charts that are given up (`RETIRED`)
+- what the portal never reads (`DROP_FIELDS`, `DROP_ANNOTATIONS`, and every address after the first), because the whole copy has to
+  fit into one ConfigMap of at most 1 MiB. The script writes nothing when the result gets too close to that.
+
+All `krateo.io/*` annotations stay: the portal walks them by name. The first address stays **as it is**; for mirrors, the installer's
+`registries[]` rewrites it.
 
 ## Regenerate
 ```
-python3 hack/build-index.py        # refetch live indexes, curate, rewrite the two JSON files
+python3 hack/build-index.py        # needs PyYAML; fetches the live indexes and rewrites the two JSON files
 ```
+Do this right before every release. The portal adds newer *blueprints* from the live index by itself, but takes *operators* from
+this copy only, so an operator published later is missing until the next release.
 
 ## Release
 Tag a semver (`X.Y.Z`); `.github/workflows/release-tag.yaml` stamps the `CHART_VERSION` placeholder and
