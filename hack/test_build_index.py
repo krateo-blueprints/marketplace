@@ -1,0 +1,46 @@
+"""python3 hack/test_build_index.py: rules of the catalogue that must not break. No network."""
+import copy
+import importlib.util
+import pathlib
+import unittest
+
+spec = importlib.util.spec_from_file_location("build_index", pathlib.Path(__file__).with_name("build-index.py"))
+build = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(build)
+
+DIGEST = "a" * 64
+CHART = {"name": "demo", "version": "1.0.0", "digest": DIGEST, "urls": ["https://example.com/demo-1.0.0.tgz"]}
+RECORD = {"level": "alpha", "version": "1.0.0", "digest": DIGEST, "date": "2026-12-24", "tested": "x"}
+
+
+def entry(annotations, record=RECORD):
+    chart = {**copy.deepcopy(CHART), "annotations": annotations}
+    index, _ = build.curate({"entries": {"demo": [chart]}}, {"demo": record})
+    return index["entries"]["demo"][0]["annotations"]
+
+
+class Statements(unittest.TestCase):
+    def test_a_chart_cannot_speak_for_us(self):
+        got = entry({"krateo.io/certified": "true", "krateo.io/maturity": "stable", "krateo.io/tested-on": "2030-01-01",
+                     "krateo.io/tested-until": "2099-01-01", "krateo.io/category": "network"})
+        self.assertNotIn("krateo.io/certified", got)
+        self.assertEqual(got["krateo.io/maturity"], "alpha")
+        self.assertEqual(got["krateo.io/tested-on"], "2026-12-24")
+        self.assertEqual(got["krateo.io/tested-until"], "2027-03-24")
+        self.assertEqual(got["krateo.io/category"], "network")  # the chart's own description stays
+
+    def test_an_expired_test_stays_with_its_dates(self):
+        got = entry({}, {**RECORD, "date": "2020-01-01"})
+        self.assertEqual((got["krateo.io/tested-on"], got["krateo.io/tested-until"]), ("2020-01-01", "2020-03-31"))
+
+    def test_an_untested_chart_is_left_out(self):
+        index, left_out = build.curate({"entries": {"demo": [CHART]}}, {})
+        self.assertEqual((index["entries"], left_out), ({}, ["demo"]))
+
+    def test_another_package_than_the_tested_one_stops_the_build(self):
+        with self.assertRaises(SystemExit):
+            entry({}, {**RECORD, "digest": "b" * 64})
+
+
+if __name__ == "__main__":
+    unittest.main()
