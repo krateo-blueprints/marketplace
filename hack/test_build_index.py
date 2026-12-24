@@ -29,6 +29,10 @@ class Statements(unittest.TestCase):
         self.assertEqual(got["krateo.io/tested-until"], "2027-03-24")
         self.assertEqual(got["krateo.io/category"], "network")  # the chart's own description stays
 
+    def test_an_index_entry_cannot_bring_the_certified_field(self):
+        index, _ = build.curate({"entries": {"demo": [{**CHART, "certified": True}]}}, {"demo": RECORD})
+        self.assertNotIn("certified", index["entries"]["demo"][0])
+
     def test_an_expired_test_stays_with_its_dates(self):
         got = entry({}, {**RECORD, "date": "2020-01-01"})
         self.assertEqual((got["krateo.io/tested-on"], got["krateo.io/tested-until"]), ("2020-01-01", "2020-03-31"))

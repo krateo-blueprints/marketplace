@@ -127,6 +127,7 @@ def curate(idx, levels):
             print(f"  NOT TESTED YET: {name} {newest}; the catalogue keeps {record['version']}")
         entry = shorten(tested)
         # What we say about a chart never comes from the chart: an author could write "certified" or a test date into their own package.
+        entry.pop("certified", None)  # the portal's "Krateo certified" badge; nothing in this list has earned it yet
         entry["annotations"] = {k: v for k, v in (entry.get("annotations") or {}).items() if k not in OUR_STATEMENTS}
         entry["annotations"] = {**entry["annotations"], "krateo.io/maturity": record["level"], "krateo.io/tested-on": record["date"],
                                 "krateo.io/tested-until": (datetime.date.fromisoformat(record["date"]) + datetime.timedelta(VALID_DAYS)).isoformat()}
