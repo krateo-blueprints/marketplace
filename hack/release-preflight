@@ -1,0 +1,61 @@
+#!/usr/bin/env python3
+"""Refuses a release whose catalogue points at a package that can't be fetched, or that differs from its digest.
+
+Runs before every release (release-tag.yaml, job release-preflight) and by hand: hack/release-preflight
+Reads anonymously, as a cluster does. Standard library only. Exit 0: every package was fetched and matches; 1: at least one
+does not; 2: the check itself could not run, so nothing is known.
+"""
+import concurrent.futures, hashlib, json, pathlib, sys, time, urllib.error, urllib.request
+
+FILES = pathlib.Path(__file__).resolve().parent.parent / "krateo-marketplace-catalog" / "files"
+
+
+def fetch(url):
+    for attempt in range(5):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "catalogue-check"}), timeout=60) as r:
+                return r.read()
+        except urllib.error.HTTPError as e:
+            if e.code in (401, 403, 404, 410) and attempt >= 1 or attempt == 4:
+                raise
+        except OSError:
+            if attempt == 4:
+                raise
+        time.sleep(2 ** attempt)
+
+
+def check(entry):
+    channel, name, version, url, digest = entry
+    where = f"{channel} {name} {version}"
+    if not url or not digest:
+        return f"{where}: no address or no digest in the catalogue"
+    try:
+        got = hashlib.sha256(fetch(url)).hexdigest()
+    except Exception as e:  # any failure is a finding, never a pass
+        return f"{where}: {url}: {type(e).__name__}: {e}"
+    return None if got == digest.removeprefix("sha256:") else f"{where}: {url}: the package differs from its digest"
+
+
+def main():
+    entries = []
+    try:
+        for channel in ("blueprints", "operators"):
+            for name, versions in json.loads((FILES / f"{channel}-index.json").read_text())["entries"].items():
+                for v in versions:
+                    entries.append((channel, name, v["version"], (v.get("urls") or [""])[0], v.get("digest", "")))
+    except (OSError, ValueError, KeyError) as e:
+        print(f"::error::the catalogue can't be read: {type(e).__name__}: {e}")
+        return 2
+    if not entries:
+        print("::error::the catalogue is empty: nothing was checked")
+        return 2
+    with concurrent.futures.ThreadPoolExecutor(12) as pool:
+        problems = [p for p in pool.map(check, entries) if p]
+    for p in problems:
+        print(f"::error::{p}")
+    print(f"{len(entries)} packages checked, {len(problems)} with a problem")
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
