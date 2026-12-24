@@ -99,6 +99,7 @@ def shorten(entry):
     return out
 
 
+UNPROVEN = re.compile(r"\b(not|never|un)[ -]?(yet )?(been )?(yet )?(proven|tested)\b", re.I)
 OUR_STATEMENTS = {"krateo.io/certified", "krateo.io/maturity", "krateo.io/tested-on", "krateo.io/tested-until"}
 
 
@@ -127,6 +128,10 @@ def curate(idx, levels):
             print(f"  NOT TESTED YET: {name} {newest}; the catalogue keeps {record['version']}")
         entry = shorten(tested)
         # What we say about a chart never comes from the chart: an author could write "certified" or a test date into their own package.
+        # A package tested after it was released can still say "not yet proven" about itself. The record then carries the corrected text.
+        entry["description"] = record.get("description") or entry.get("description") or ""
+        if UNPROVEN.search(entry["description"]):
+            raise SystemExit(f"{name} {record['version']} is tested, but its description says it isn't: put a corrected description into its record")
         entry.pop("certified", None)  # the portal's "Krateo certified" badge; nothing in this list has earned it yet
         entry["annotations"] = {k: v for k, v in (entry.get("annotations") or {}).items() if k not in OUR_STATEMENTS}
         entry["annotations"] = {**entry["annotations"], "krateo.io/maturity": record["level"], "krateo.io/tested-on": record["date"],

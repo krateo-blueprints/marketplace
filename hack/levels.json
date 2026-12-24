@@ -5,7 +5,8 @@
       "version": "0.6.0",
       "digest": "fff7a515f55fefc2306a1b5c2b76ad3470415e711603851fa26d2c5a8079b7a6",
       "date": "2026-12-24",
-      "tested": "The published package created, used and deleted on AWS (eu-central-1) through Krateo; nothing of the run was left in the account. Used: a table written and read over an encrypted connection from a machine; not reachable from outside; password changed; final backup made."
+      "tested": "The published package created, used and deleted on AWS (eu-central-1) through Krateo; nothing of the run was left in the account. Used: a table written and read over an encrypted connection from a machine; not reachable from outside; password changed; final backup made.",
+      "description": "A private PostgreSQL 17 database on AWS for a machine created with the AWS virtual machine blueprint: encrypted, backed up every day, never reachable from the internet, and open only to that one machine. Tested on AWS in the small size in eu-central-1."
     },
     "aws-virtual-machine": {
       "level": "beta",

@@ -33,6 +33,16 @@ class Statements(unittest.TestCase):
         index, _ = build.curate({"entries": {"demo": [{**CHART, "certified": True}]}}, {"demo": RECORD})
         self.assertNotIn("certified", index["entries"]["demo"][0])
 
+    def test_a_tested_chart_cannot_say_it_is_untested(self):
+        for text in ("Good. Not yet proven on AWS.", "Not tested yet", "It has not been tested", "Untested on Azure"):
+            index = {"entries": {"demo": [{**CHART, "description": text}]}}
+            with self.assertRaises(SystemExit, msg=text):
+                build.curate(index, {"demo": RECORD})
+            fixed, _ = build.curate(index, {"demo": {**RECORD, "description": "Tested on AWS."}})
+            self.assertEqual(fixed["entries"]["demo"][0]["description"], "Tested on AWS.")
+        kept, _ = build.curate({"entries": {"demo": [{**CHART, "description": "Tested on AWS in one size."}]}}, {"demo": RECORD})
+        self.assertEqual(kept["entries"]["demo"][0]["description"], "Tested on AWS in one size.")
+
     def test_an_expired_test_stays_with_its_dates(self):
         got = entry({}, {**RECORD, "date": "2020-01-01"})
         self.assertEqual((got["krateo.io/tested-on"], got["krateo.io/tested-until"]), ("2020-01-01", "2020-03-31"))
