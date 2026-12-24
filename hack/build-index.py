@@ -99,6 +99,9 @@ def shorten(entry):
     return out
 
 
+OUR_STATEMENTS = {"krateo.io/certified", "krateo.io/maturity", "krateo.io/tested-on", "krateo.io/tested-until"}
+
+
 def curate(idx, levels):
     """The tested version of every tested chart, with the level its test earned. Returns the index and how many were left out."""
     left_out, entries = [], {}
@@ -123,7 +126,9 @@ def curate(idx, levels):
         if newest != record["version"]:
             print(f"  NOT TESTED YET: {name} {newest}; the catalogue keeps {record['version']}")
         entry = shorten(tested)
-        entry["annotations"] = {**(entry.get("annotations") or {}), "krateo.io/maturity": record["level"], "krateo.io/tested-on": record["date"],
+        # What we say about a chart never comes from the chart: an author could write "certified" or a test date into their own package.
+        entry["annotations"] = {k: v for k, v in (entry.get("annotations") or {}).items() if k not in OUR_STATEMENTS}
+        entry["annotations"] = {**entry["annotations"], "krateo.io/maturity": record["level"], "krateo.io/tested-on": record["date"],
                                 "krateo.io/tested-until": (datetime.date.fromisoformat(record["date"]) + datetime.timedelta(VALID_DAYS)).isoformat()}
         entries[name] = [entry]
     return {**idx, "entries": entries}, sorted(left_out)
