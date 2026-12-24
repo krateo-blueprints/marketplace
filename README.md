@@ -22,8 +22,9 @@ YAML→JSON an in-cluster ConfigMap read (that conversion is external-`endpointR
 on an external Pages host and makes the marketplace work behind a mirror.
 
 ## Curation
-`hack/build-index.py` regenerates the two JSON files from the live indexes. It keeps the **newest version of every chart** and
+`hack/build-index.py` regenerates the two JSON files from the live indexes. It keeps the **newest version of every tested chart** and
 leaves out:
+- every chart without a valid record in `hack/levels.json` (see "Levels")
 - the platform's own charts, which share the index but aren't installed from the Marketplace (`PLATFORM_LEAVES`)
 - charts that are given up (`RETIRED`)
 - what the portal never reads (`DROP_FIELDS`, `DROP_ANNOTATIONS`, and every address after the first), because the whole copy has to
@@ -31,6 +32,16 @@ leaves out:
 
 All `krateo.io/*` annotations stay: the portal walks them by name. The first address stays **as it is**; for mirrors, the installer's
 `registries[]` rewrites it.
+
+## Levels
+A chart is in the catalogue only if a test run is recorded for it in `hack/levels.json`: `level`, tested `version`, `date` and what was `tested`.
+- **alpha:** the automatic checks passed, and the published package was installed through Krateo and removed again in a test cluster
+- **beta:** also created, used and deleted once on the real cloud
+- **stable:** the real run is repeated for every new version, started by someone other than the author
+
+A record counts for 90 days; after that, the next regeneration leaves the chart out. The script writes the level into `krateo.io/maturity`,
+whatever label the chart itself carries, and adds `krateo.io/tested-version` and `krateo.io/tested-on`. Add a record only together with a
+passed run.
 
 ## Regenerate
 ```

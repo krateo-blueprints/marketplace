@@ -1,0 +1,17 @@
+{
+  "blueprints": {
+    "aws-postgresql": {
+      "level": "beta",
+      "version": "0.6.0",
+      "date": "2026-12-23",
+      "tested": "created, used and deleted on AWS (eu-central-1) through Krateo; nothing of the run was left in the account. Used: a table written and read over an encrypted connection from a machine; not reachable from outside."
+    },
+    "aws-virtual-machine": {
+      "level": "beta",
+      "version": "0.6.0",
+      "date": "2026-12-23",
+      "tested": "created, used and deleted on AWS (eu-central-1) through Krateo; nothing of the run was left in the account. Used: a program installed and run on the machine."
+    }
+  },
+  "operators": {}
+}
