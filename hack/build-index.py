@@ -73,8 +73,9 @@ def load_levels(today=None):
     for channel, records in levels.items():
         out[channel] = {}
         for name, r in records.items():
-            if r.get("level") not in ("alpha", "beta", "stable") or not semver({"version": r.get("version")}) or not r.get("tested"):
-                raise SystemExit(f"levels.json, {name}: needs level (alpha, beta or stable), version and tested")
+            if r.get("level") not in ("alpha", "beta", "stable") or not semver({"version": r.get("version")}) or not r.get("tested") \
+                    or not re.fullmatch(r"[0-9a-f]{64}", r.get("digest") or ""):
+                raise SystemExit(f"levels.json, {name}: needs level (alpha, beta or stable), version, digest and tested")
             age = (today - datetime.date.fromisoformat(r["date"])).days
             if age < 0:
                 raise SystemExit(f"levels.json, {name}: the date is in the future")
@@ -99,7 +100,7 @@ def shorten(entry):
 
 
 def curate(idx, levels):
-    """The newest version of every tested chart, with the level its test earned. Returns the index and how many were left out."""
+    """The tested version of every tested chart, with the level its test earned. Returns the index and how many were left out."""
     left_out, entries = [], {}
     unknown = sorted(set(levels) - set(idx.get("entries") or {}))
     if unknown:
@@ -112,14 +113,18 @@ def curate(idx, levels):
         if name not in levels:
             left_out.append(name)
             continue
-        newest, record = shorten(max(released, key=semver)), levels[name]
-        if semver(newest) < semver({"version": record["version"]}):
-            raise SystemExit(f"{name}: tested {record['version']}, but the index only has {newest['version']}")
-        if record["level"] == "stable" and semver(newest) != semver({"version": record["version"]}):
-            raise SystemExit(f"{name}: stable needs a test of {newest['version']}, the last one was {record['version']}")
-        newest["annotations"] = {**(newest.get("annotations") or {}), "krateo.io/maturity": record["level"],
-                                 "krateo.io/tested-version": record["version"], "krateo.io/tested-on": record["date"]}
-        entries[name] = [newest]
+        record = levels[name]
+        tested = next((v for v in released if v["version"] == record["version"]), None)
+        if tested is None:
+            raise SystemExit(f"{name}: the index doesn't have the tested version {record['version']}")
+        if tested.get("digest") != record["digest"]:
+            raise SystemExit(f"{name} {record['version']}: the package in the index isn't the tested one (digest)")
+        newest = max(released, key=semver)["version"]
+        if newest != record["version"]:
+            print(f"  NOT TESTED YET: {name} {newest}; the catalogue keeps {record['version']}")
+        entry = shorten(tested)
+        entry["annotations"] = {**(entry.get("annotations") or {}), "krateo.io/maturity": record["level"], "krateo.io/tested-on": record["date"]}
+        entries[name] = [entry]
     return {**idx, "entries": entries}, sorted(left_out)
 
 
