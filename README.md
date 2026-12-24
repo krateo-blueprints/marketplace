@@ -40,6 +40,9 @@ Do this right before every release. The portal adds newer *blueprints* from the 
 this copy only, so an operator published later is missing until the next release.
 
 ## Release
+Before anything is published, `hack/release-preflight` downloads every package of the catalogue without a login and compares it with its
+digest. One that's missing or differs stops the release. Run it by hand to check the current list (about a minute).
+
 Tag a semver (`X.Y.Z`); `.github/workflows/release-tag.yaml` stamps the `CHART_VERSION` placeholder and
 publishes `oci://ghcr.io/krateo-blueprints/charts/krateo-marketplace-catalog:X.Y.Z`. The installer pins
 that version and pulls it via the same `registries[]` credential it already uses for krateo-blueprints.
