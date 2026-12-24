@@ -123,7 +123,8 @@ def curate(idx, levels):
         if newest != record["version"]:
             print(f"  NOT TESTED YET: {name} {newest}; the catalogue keeps {record['version']}")
         entry = shorten(tested)
-        entry["annotations"] = {**(entry.get("annotations") or {}), "krateo.io/maturity": record["level"], "krateo.io/tested-on": record["date"]}
+        entry["annotations"] = {**(entry.get("annotations") or {}), "krateo.io/maturity": record["level"], "krateo.io/tested-on": record["date"],
+                                "krateo.io/tested-until": (datetime.date.fromisoformat(record["date"]) + datetime.timedelta(VALID_DAYS)).isoformat()}
         entries[name] = [entry]
     return {**idx, "entries": entries}, sorted(left_out)
 

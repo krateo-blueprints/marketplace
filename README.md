@@ -41,7 +41,8 @@ A chart is in the catalogue only if a test run is recorded for it in `hack/level
 - **stable:** the real run is repeated for every new version, started by someone other than the author
 
 A record counts for 90 days; after that, the next regeneration leaves the chart out. The script writes the level into `krateo.io/maturity`,
-whatever label the chart itself carries, and adds `krateo.io/tested-on`. It stops if the package in the index has another digest. Add a record only together with a
+whatever label the chart itself carries, and adds `krateo.io/tested-on` and
+`krateo.io/tested-until`. It stops if the package in the index has another digest. Add a record only together with a
 passed run.
 
 ## Regenerate
