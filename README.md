@@ -38,7 +38,7 @@ A chart is in the catalogue only if a test run is recorded for it in `hack/level
 `date` and what was `tested`. The level belongs to that exact package: a newer version has none until it's tested.
 - **alpha:** the automatic checks passed, and the published package was installed through Krateo and removed again in a test cluster. Nothing
   may be left except what the chart's README names as kept on purpose, such as the resource definitions of an operator
-- **beta:** also created, used and deleted once on the real cloud
+- **beta:** also created, used and deleted once on the real cloud; without a cloud: its result was really used in the test cluster
 - **stable:** the real run is repeated for every new version, started by someone other than the author
 
 A record counts for 90 days. After that the chart stays in the catalogue and the portal shows its test as expired, without a level. If a
