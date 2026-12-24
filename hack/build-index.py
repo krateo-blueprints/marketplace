@@ -57,13 +57,14 @@ LIMIT = 1024 * 1024
 STOP_AT = LIMIT * 95 // 100
 
 # The passed test runs. Only a chart with a record here gets into the catalogue, and its level comes from here, not from the label in the
-# chart. A record is valid for 90 days from its run.
+# chart. A record is valid for 90 days from its run. After that the chart stays, and the portal shows its test as expired; a chart whose repeated
+# test fails has to be taken out of levels.json.
 LEVELS = os.path.join(os.path.dirname(__file__), "levels.json")
 VALID_DAYS = 90
 
 
 def load_levels(today=None):
-    """{channel: {chart: record}} with the records that still count. Stops on a record that is incomplete or dated in the future."""
+    """{channel: {chart: record}}. Names expired records. Stops on a record that is incomplete or dated in the future."""
     today = today or datetime.datetime.now(datetime.timezone.utc).date()
     with open(LEVELS, encoding="utf-8") as f:
         levels = json.load(f)
@@ -80,8 +81,7 @@ def load_levels(today=None):
             if age < 0:
                 raise SystemExit(f"levels.json, {name}: the date is in the future")
             if age > VALID_DAYS:
-                print(f"  EXPIRED: {name}, tested {age} days ago")
-                continue
+                print(f"  EXPIRED: {name}, tested {age} days ago; it stays, shown as expired")
             out[channel][name] = r
     return out
 

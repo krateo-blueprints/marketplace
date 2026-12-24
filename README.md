@@ -24,7 +24,7 @@ on an external Pages host and makes the marketplace work behind a mirror.
 ## Curation
 `hack/build-index.py` regenerates the two JSON files from the live indexes. It keeps the **tested version of every tested chart** and
 leaves out:
-- every chart without a valid record in `hack/levels.json` (see "Levels")
+- every chart without a record in `hack/levels.json` (see "Levels")
 - the platform's own charts, which share the index but aren't installed from the Marketplace (`PLATFORM_LEAVES`)
 - charts that are given up (`RETIRED`)
 - what the portal never reads (`DROP_FIELDS`, `DROP_ANNOTATIONS`, and every address after the first), because the whole copy has to
@@ -36,11 +36,13 @@ All `krateo.io/*` annotations stay: the portal walks them by name. The first add
 ## Levels
 A chart is in the catalogue only if a test run is recorded for it in `hack/levels.json`: `level`, `version`, `digest`,
 `date` and what was `tested`. The level belongs to that exact package: a newer version has none until it's tested.
-- **alpha:** the automatic checks passed, and the published package was installed through Krateo and removed again in a test cluster
+- **alpha:** the automatic checks passed, and the published package was installed through Krateo and removed again in a test cluster. Nothing
+  may be left except what the chart's README names as kept on purpose, such as the resource definitions of an operator
 - **beta:** also created, used and deleted once on the real cloud
 - **stable:** the real run is repeated for every new version, started by someone other than the author
 
-A record counts for 90 days; after that, the next regeneration leaves the chart out. The script writes the level into `krateo.io/maturity`,
+A record counts for 90 days. After that the chart stays in the catalogue and the portal shows its test as expired, without a level. If a
+repeated test fails, take the record out. The script writes the level into `krateo.io/maturity`,
 whatever label the chart itself carries, and adds `krateo.io/tested-on` and
 `krateo.io/tested-until`. It stops if the package in the index has another digest. Add a record only together with a
 passed run.
