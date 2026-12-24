@@ -13,6 +13,13 @@
       "digest": "1d2f4c0127c4f496ab9832665c888311f813cf75f5d17d09d8ff3b8f365ee69e",
       "date": "2026-12-23",
       "tested": "created, used and deleted on AWS (eu-central-1) through Krateo; nothing of the run was left in the account. Used: a program installed and run on the machine. The run used the chart shortly before its release; templates, form and default values are identical to this package."
+    },
+    "team-environment": {
+      "level": "alpha",
+      "version": "0.1.3",
+      "digest": "2c0d1e4846016004404c9c05432890d7471c607c771c479747c8e9cfbe6aee7e",
+      "date": "2026-12-24",
+      "tested": "The published package installed through Krateo in a kind cluster (Kubernetes 1.37.0) with five sets of values; every object was there, and nothing labelled as part of it was left after deletion."
     }
   },
   "operators": {}
