@@ -1281,6 +1281,24 @@
       "tested": "The published package installed through Krateo in a kind cluster (Kubernetes 1.37.0) and removed. Used: a PostgreSQL database created, a row written and read back. Updated from 0.29.1 with a running database: it restarted once and kept its data. A second operator is refused. Whole cluster compared before and after: only its 11 resource definitions were left, which its README names.",
       "written-by": "session blueprints",
       "started-by": "session blueprints"
+    },
+    "krateo-gcp-configconnector": {
+      "level": "alpha",
+      "version": "0.1.7",
+      "digest": "8210895042066385270dc196969ea9f67f5da0cbcda0460bd1d215aad77786ba",
+      "date": "2026-12-25",
+      "tested": "The published package installed through Krateo in a kind cluster (Kubernetes 1.37.0) and removed. The operator started and stayed up without a Google login; nothing was created on Google Cloud. Updated from 0.1.6 without replacing anything. A second installation is refused. Whole cluster compared before and after: nothing was left.",
+      "written-by": "session blueprints",
+      "started-by": "session blueprints"
+    },
+    "krateo-gcp-configconnector-crds": {
+      "level": "alpha",
+      "version": "0.1.7",
+      "digest": "a35cbc8a248e52f190392348d15baa8f77869d33ce34bf705fc65ad8c8166828",
+      "date": "2026-12-25",
+      "tested": "The published package installed through Krateo in a kind cluster (Kubernetes 1.37.0) and removed. Updated from 0.1.6 without replacing anything. A second installation is refused. Whole cluster compared before and after: nothing was left.",
+      "written-by": "session blueprints",
+      "started-by": "session blueprints"
     }
   }
 }
