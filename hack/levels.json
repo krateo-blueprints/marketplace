@@ -414,14 +414,18 @@
       "version": "0.6.0",
       "digest": "ac95e53d8fb0badc3398b68aaf739a359d35ebf6f3d6ffced60efefb5d88cc9c",
       "date": "2026-12-24",
-      "tested": "The published package installed through Krateo in a kind cluster (Kubernetes 1.37.0) and removed. The AWS virtual machine and PostgreSQL blueprints were created, used and deleted with it. Nothing of it was left in the cluster."
+      "tested": "The published package installed through Krateo in a kind cluster (Kubernetes 1.37.0) and removed. The AWS virtual machine and PostgreSQL blueprints were created, used and deleted with it. Nothing of it was left in the cluster.",
+      "written-by": "session blueprints",
+      "started-by": "session blueprints"
     },
     "krateo-aws-ack-ec2-crds": {
       "level": "alpha",
       "version": "0.6.0",
       "digest": "dae8fb030b42cc1f2e8f86b04c99067021bcf27814dd30d7dc859d21a4cb2b8a",
       "date": "2026-12-24",
-      "tested": "The published package installed through Krateo in a kind cluster (Kubernetes 1.37.0) and removed. Left on purpose, as its README says: its 20 resource definitions, nothing else."
+      "tested": "The published package installed through Krateo in a kind cluster (Kubernetes 1.37.0) and removed. Left on purpose, as its README says: its 20 resource definitions, nothing else.",
+      "written-by": "session blueprints",
+      "started-by": "session blueprints"
     },
     "krateo-aws-ack-ecr": {
       "level": "alpha",
@@ -950,14 +954,18 @@
       "version": "0.6.0",
       "digest": "78c2a3eec3a784ababc2cd8072b6da74b11273c13f95c32a55553283f6b3a937",
       "date": "2026-12-24",
-      "tested": "The published package installed through Krateo in a kind cluster (Kubernetes 1.37.0) and removed. The AWS PostgreSQL blueprint was created, used and deleted with it. Nothing of it was left in the cluster."
+      "tested": "The published package installed through Krateo in a kind cluster (Kubernetes 1.37.0) and removed. The AWS PostgreSQL blueprint was created, used and deleted with it. Nothing of it was left in the cluster.",
+      "written-by": "session blueprints",
+      "started-by": "session blueprints"
     },
     "krateo-aws-ack-rds-crds": {
       "level": "alpha",
       "version": "0.6.0",
       "digest": "4cb14548ae88d481cceaafe91b3acaf9c4d9de7bedb789d1fa056933b5066595",
       "date": "2026-12-24",
-      "tested": "The published package installed through Krateo in a kind cluster (Kubernetes 1.37.0) and removed. Left on purpose, as its README says: its 10 resource definitions, nothing else."
+      "tested": "The published package installed through Krateo in a kind cluster (Kubernetes 1.37.0) and removed. Left on purpose, as its README says: its 10 resource definitions, nothing else.",
+      "written-by": "session blueprints",
+      "started-by": "session blueprints"
     },
     "krateo-aws-ack-recyclebin": {
       "level": "alpha",
@@ -1144,7 +1152,9 @@
       "version": "0.6.0",
       "digest": "d7d932b0d39b5decef3c2a45a314a09b5d16c8d3ef34d84439ffbbb17aecf90a",
       "date": "2026-12-24",
-      "tested": "The published package installed through Krateo in a kind cluster (Kubernetes 1.37.0) and removed. Left on purpose, as its README says: its 3 resource definitions, nothing else."
+      "tested": "The published package installed through Krateo in a kind cluster (Kubernetes 1.37.0) and removed. Left on purpose, as its README says: its 3 resource definitions, nothing else.",
+      "written-by": "session blueprints",
+      "started-by": "session blueprints"
     },
     "krateo-aws-ack-sns": {
       "level": "alpha",
