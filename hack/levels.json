@@ -28,6 +28,24 @@
       "digest": "2cc393885dacd8c4217de71dcb33b73f0a2bc7ca05d6c989af92e0cfc61327a7",
       "date": "2026-12-24",
       "tested": "The published package installed through Krateo in a kind cluster (Kubernetes 1.37.0) with two sets of values, one of them scaling by itself. Used: the page answered with the title and message from the form. Nothing labelled as part of it was left after deletion."
+    },
+    "app-with-repo": {
+      "level": "alpha",
+      "version": "0.1.5",
+      "digest": "eca8806859d1b18b2f69835a070c24a4a224fb5a6ae64c0ef8d8a86534173dd3",
+      "date": "2026-12-25",
+      "tested": "The published package installed through Krateo in a kind cluster (Kubernetes 1.37.0) and removed. It ran against a stand-in for GitHub's API, not against GitHub itself: the repository was requested once and the application answered. Whole cluster compared before and after: only an expired Lease was left, which the repository's README names.",
+      "written-by": "session acmp",
+      "started-by": "session acmp"
+    },
+    "openstack-network": {
+      "level": "alpha",
+      "version": "0.1.1",
+      "digest": "29de5510dbe1dd0ae0daaa4737235c7e8056608b68128514711744735a955adb",
+      "date": "2026-12-25",
+      "tested": "The published package created and deleted on an OpenStack that Krateo had installed on a test machine: network, subnet with DHCP and router were there for the tenant. No machine used the network. Nothing was left in the project, and no Neutron object or release record in the cluster; the whole cluster was not compared.",
+      "written-by": "session blueprints",
+      "started-by": "session openstack-as-a-service"
     }
   },
   "operators": {
@@ -1227,6 +1245,24 @@
       "tested": "The published package installed through Krateo in a kind cluster (Kubernetes 1.37.0) and removed. Left on purpose, as its README says: its resource definitions, nothing else.",
       "written-by": "session blueprints",
       "started-by": "session blueprints"
+    },
+    "azuredevops-provider-kog": {
+      "level": "beta",
+      "version": "0.33.1",
+      "digest": "076da25df33c7c7b9119a6e9160094743e503c835ec3d857af9ac749822db2f6",
+      "date": "2026-12-25",
+      "tested": "Installed from the published package through Krateo, as its README says, with core-provider 2.13.193 and oasgen-provider 1.21.0 on a disposable kind cluster: all 25 resource types became ready. In a real Azure DevOps organisation, TeamProject, GitRepository, GitPush, Pipeline, PipelinePermission and Environment were created and read back; TeamProject, GitRepository, PipelinePermission and Environment were also updated, and TeamProject, GitRepository, Pipeline and Environment were deleted and confirmed gone. The other 19 types were installed but not used in this test. After removal, only what the README names was left in the cluster.",
+      "written-by": "session azuredevops-provider-kog",
+      "started-by": "session azuredevops-provider-kog"
+    },
+    "azuredevops-provider-kog-config": {
+      "level": "beta",
+      "version": "0.33.1",
+      "digest": "48e1923725125a02b5995f8fd1fe83775a1f75538f46ec26e5d3ec741f479eec",
+      "date": "2026-12-25",
+      "tested": "Installed from the published package through Krateo, as its README says, together with azuredevops-provider-kog 0.33.1, on a disposable kind cluster: all 25 configurations were created. Those of six resource types were used against a real Azure DevOps organisation. After removal, only what the README names was left in the cluster.",
+      "written-by": "session azuredevops-provider-kog",
+      "started-by": "session azuredevops-provider-kog"
     }
   }
 }
