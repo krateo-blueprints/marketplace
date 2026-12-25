@@ -1272,6 +1272,15 @@
       "tested": "Installed from the published package through Krateo, as its README says, together with azuredevops-provider-kog 0.33.1, on a disposable kind cluster: all 25 configurations were created. Those of six resource types were used against a real Azure DevOps organisation. After removal, only what the README names was left in the cluster.",
       "written-by": "session azuredevops-provider-kog",
       "started-by": "session azuredevops-provider-kog"
+    },
+    "cloudnative-pg": {
+      "level": "beta",
+      "version": "0.30.0",
+      "digest": "c25f1528081d5436fe2f06f43838c2928214e1f3c70f3672046962f4f46688e0",
+      "date": "2026-12-25",
+      "tested": "The published package installed through Krateo in a kind cluster (Kubernetes 1.37.0) and removed. Used: a PostgreSQL database created, a row written and read back. Updated from 0.29.1 with a running database: it restarted once and kept its data. A second operator is refused. Whole cluster compared before and after: only its 11 resource definitions were left, which its README names.",
+      "written-by": "session blueprints",
+      "started-by": "session blueprints"
     }
   }
 }
