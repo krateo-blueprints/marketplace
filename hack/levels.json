@@ -1299,6 +1299,15 @@
       "tested": "The published package installed through Krateo in a kind cluster (Kubernetes 1.37.0) and removed. Updated from 0.1.6 without replacing anything. A second installation is refused. Whole cluster compared before and after: nothing was left.",
       "written-by": "session blueprints",
       "started-by": "session blueprints"
+    },
+    "keycloak-operator": {
+      "level": "alpha",
+      "version": "0.20.0",
+      "digest": "3e8a82c899c988aaa5b07d03481d1aa52d65cfc6fe3e5109bbf4b9a6e9330593",
+      "date": "2026-12-26",
+      "tested": "The published package installed through Krateo in a kind cluster (Kubernetes 1.37.0) and removed. The operator started and stayed up; changed settings rolled out. No Keycloak server was created with it in this test. Updated from 0.18.1 without replacing anything. A second installation is refused and leaves the first untouched. Whole cluster compared before and after: only the four definitions stay, with their two API entries, as the README says.",
+      "written-by": "session blueprints",
+      "started-by": "session blueprints"
     }
   }
 }
