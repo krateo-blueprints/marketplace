@@ -1321,20 +1321,20 @@
       "started-by": "session blueprints"
     },
     "github-provider-kog": {
-      "level": "alpha",
+      "level": "beta",
       "version": "0.28.1",
       "digest": "5504680e898a828b28006eeed343b337d50f9b6f952876c56c4b244635fe2bcb",
       "date": "2026-12-26",
-      "tested": "Installed and removed through Krateo on a fresh Kubernetes 1.36.4 cluster (kind) with core-provider 2.13.194 and oasgen-provider 1.22.0: once with all 34 kinds, and with a repository and a pull request created and deleted against a stand-in for GitHub. Updated from 0.27.2 with resources in use. The whole cluster was compared before and after, and the comparison found the objects planted to test it. What stayed was only what the README names. A second copy in another namespace is refused, and deleting it leaves the first untouched. Nothing was created on the real GitHub in this test.",
+      "tested": "The published packages were installed through Krateo core-provider 2.13.194 with oasgen-provider 1.22.0 in a kind cluster (Kubernetes 1.36.4) and used against github.com. Repository, GitRef, RepoContent, PullRequest, CustomProperty and RepoCustomPropertyValue were created and used. Changes made outside Krateo to the repository description and to a property value were put back in 47 and 77 seconds. The repository and the property definitions were deleted, and both charts were removed; the whole cluster was compared, and what stayed was only what the README names. In a second test, with a stand-in for GitHub, all 34 kinds were installed, 0.27.2 was updated with resources in use, and a second copy in another namespace was refused without touching the first. Not tested on github.com: the other 28 kinds, GitHub Enterprise, public repositories, rulesets and required checks, updates, and deleting a file through its resource. Deleting a PullRequest resource doesn't close the pull request on GitHub.",
       "written-by": "session github-provider-kog",
       "started-by": "session github-provider-kog"
     },
     "github-provider-kog-config": {
-      "level": "alpha",
+      "level": "beta",
       "version": "0.28.1",
       "digest": "11d1271b269086517617ea34b352371e3cebd4103da19871fbbdb7f1046d9480",
       "date": "2026-12-26",
-      "tested": "Installed, updated from 0.27.2 and removed through Krateo together with github-provider-kog, on a fresh Kubernetes 1.36.4 cluster (kind) with core-provider 2.13.194 and oasgen-provider 1.22.0. The settings and the token Secret it names were used for a repository and a pull request against a stand-in for GitHub. The whole cluster was compared before and after. Nothing was created on the real GitHub in this test.",
+      "tested": "The published packages were installed through Krateo core-provider 2.13.194 with oasgen-provider 1.22.0 in a kind cluster (Kubernetes 1.36.4) and used against github.com. The settings and the token Secret it names were used for six kinds: Repository, GitRef, RepoContent, PullRequest, CustomProperty and RepoCustomPropertyValue. Removed again through Krateo together with github-provider-kog; the whole cluster was compared before and after, and what stayed was only what the README names. The update from 0.27.2 was tested with a stand-in for GitHub, not on github.com.",
       "written-by": "session github-provider-kog",
       "started-by": "session github-provider-kog"
     },
