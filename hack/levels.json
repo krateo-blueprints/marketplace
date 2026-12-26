@@ -1346,6 +1346,24 @@
       "tested": "The published package installed, changed and removed through Krateo core-provider 2.13.187 in a kind cluster (Kubernetes 1.37.0), with cert-manager 1.20.0 and an invented Azure login. The operator ran and accepted an Azure resource group as a server dry run. A second installation in another namespace is refused, and deleting it leaves the first untouched. The whole cluster was compared before and after, and the comparison found a planted object first. What stayed was the definitions of the Azure types and two certificate Secrets, as the README says. Nothing was created in Azure in this test.",
       "written-by": "session blueprints",
       "started-by": "session blueprints"
+    },
+    "ovhcloud-provider-kog": {
+      "level": "alpha",
+      "version": "0.1.1",
+      "date": "2026-12-26",
+      "digest": "fea33fecd69f72903e460522d3401d569784954b29332ea7372004a11f387de9",
+      "tested": "The published package installed and removed through Krateo core-provider 2.13.187 with oasgen-provider 1.24.0 in a kind cluster (Kubernetes 1.37.0). Both kinds became ready and an order was accepted as a server dry run. A second installation in another namespace is refused, and deleting it leaves the first untouched. The whole cluster was compared before and after, and the comparison found a planted object first. What stayed was only what the README names; a new installation works with it there, and the README's commands remove it. Before it was published, the same templates created, changed and deleted a FREE cluster with a node pool of up to two machines on the real OVHcloud. The published package itself was not used there.",
+      "written-by": "session blueprints",
+      "started-by": "session blueprints"
+    },
+    "ovhcloud-provider-kog-config": {
+      "level": "alpha",
+      "version": "0.1.1",
+      "date": "2026-12-26",
+      "digest": "c5455a94e41d4c7935a7d865a7323c580fd7308e3a1648a730239878a66ff0d7",
+      "tested": "The published package installed and removed through Krateo core-provider 2.13.187 with oasgen-provider 1.24.0 in a kind cluster (Kubernetes 1.37.0), together with ovhcloud-provider-kog 0.1.1 and External Secrets 2.15.0. Both settings objects were created and removed; nothing of this chart stayed. With a token of one's own Krateo shows its readiness as unknown, although the settings are there. Before it was published, the same templates fetched and renewed the login from a stand-in for OVHcloud. Fetching it from OVHcloud itself was not tested.",
+      "written-by": "session blueprints",
+      "started-by": "session blueprints"
     }
   }
 }
