@@ -16,6 +16,7 @@ downstream by the installer's registries[] source->mirror base-rewrite, not by a
 
 Run from the repo root:  python3 hack/build-index.py
 """
+import datetime
 import json
 import os
 import re
@@ -55,6 +56,35 @@ DROP_ANNOTATIONS = "org.opencontainers.image."
 LIMIT = 1024 * 1024
 STOP_AT = LIMIT * 95 // 100
 
+# The passed test runs. Only a chart with a record here gets into the catalogue, and its level comes from here, not from the label in the
+# chart. A record is valid for 90 days from its run. After that the chart stays, and the portal shows its test as expired; a chart whose repeated
+# test fails has to be taken out of levels.json.
+LEVELS = os.path.join(os.path.dirname(__file__), "levels.json")
+VALID_DAYS = 90
+
+
+def load_levels(today=None):
+    """{channel: {chart: record}}. Names expired records. Stops on a record that is incomplete or dated in the future."""
+    today = today or datetime.datetime.now(datetime.timezone.utc).date()
+    with open(LEVELS, encoding="utf-8") as f:
+        levels = json.load(f)
+    if set(levels) != {"blueprints", "operators"}:
+        raise SystemExit("levels.json needs exactly the two lists blueprints and operators")
+    out = {}
+    for channel, records in levels.items():
+        out[channel] = {}
+        for name, r in records.items():
+            if r.get("level") not in ("alpha", "beta", "stable") or not semver({"version": r.get("version")}) or not r.get("tested") \
+                    or not re.fullmatch(r"[0-9a-f]{64}", r.get("digest") or ""):
+                raise SystemExit(f"levels.json, {name}: needs level (alpha, beta or stable), version, digest and tested")
+            age = (today - datetime.date.fromisoformat(r["date"])).days
+            if age < 0:
+                raise SystemExit(f"levels.json, {name}: the date is in the future")
+            if age > VALID_DAYS:
+                print(f"  EXPIRED: {name}, tested {age} days ago; it stays, shown as expired")
+            out[channel][name] = r
+    return out
+
 
 def semver(entry):
     m = re.fullmatch(r"v?(\d+)\.(\d+)\.(\d+)(?:\+.*)?", str(entry.get("version")))
@@ -69,31 +99,60 @@ def shorten(entry):
     return out
 
 
-def curate(idx):
-    """The newest version of every chart that belongs in the Marketplace. Returns the index and what was left out."""
+UNPROVEN = re.compile(r"\b(not|never|un)[ -]?(yet )?(been )?(yet )?(proven|tested)\b", re.I)
+OUR_STATEMENTS = {"krateo.io/certified", "krateo.io/maturity", "krateo.io/tested-on", "krateo.io/tested-until"}
+
+
+def curate(idx, levels):
+    """The tested version of every tested chart, with the level its test earned. Returns the index and how many were left out."""
     left_out, entries = [], {}
+    unknown = sorted(set(levels) - set(idx.get("entries") or {}))
+    if unknown:
+        raise SystemExit(f"levels.json names charts the index doesn't have: {', '.join(unknown)}")
     for name, versions in (idx.get("entries") or {}).items():
         released = [v for v in versions if semver(v)]
         if name in PLATFORM_LEAVES or name in RETIRED or not released:
             left_out.append(name)
             continue
-        entries[name] = [shorten(max(released, key=semver))]
-    if not entries:
-        raise SystemExit("the index has no charts: refusing to write an empty catalogue")
+        if name not in levels:
+            left_out.append(name)
+            continue
+        record = levels[name]
+        tested = next((v for v in released if v["version"] == record["version"]), None)
+        if tested is None:
+            raise SystemExit(f"{name}: the index doesn't have the tested version {record['version']}")
+        if tested.get("digest") != record["digest"]:
+            raise SystemExit(f"{name} {record['version']}: the package in the index isn't the tested one (digest)")
+        newest = max(released, key=semver)["version"]
+        if newest != record["version"]:
+            print(f"  NOT TESTED YET: {name} {newest}; the catalogue keeps {record['version']}")
+        entry = shorten(tested)
+        # What we say about a chart never comes from the chart: an author could write "certified" or a test date into their own package.
+        # A package tested after it was released can still say "not yet proven" about itself. The record then carries the corrected text.
+        entry["description"] = record.get("description") or entry.get("description") or ""
+        if UNPROVEN.search(entry["description"]):
+            raise SystemExit(f"{name} {record['version']} is tested, but its description says it isn't: put a corrected description into its record")
+        entry.pop("certified", None)  # the portal's "Krateo certified" badge; nothing in this list has earned it yet
+        entry["annotations"] = {k: v for k, v in (entry.get("annotations") or {}).items() if k not in OUR_STATEMENTS}
+        entry["annotations"] = {**entry["annotations"], "krateo.io/maturity": record["level"], "krateo.io/tested-on": record["date"],
+                                "krateo.io/tested-until": (datetime.date.fromisoformat(record["date"]) + datetime.timedelta(VALID_DAYS)).isoformat()}
+        entries[name] = [entry]
     return {**idx, "entries": entries}, sorted(left_out)
 
 
 def main():
-    total, files = 0, {}
+    total, files, levels = 0, {}, load_levels()
     for sub in ("blueprints", "operators"):
         with urllib.request.urlopen(f"{BASE}/{sub}/index.yaml", timeout=60) as r:
             idx = yaml.load(r.read(), Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader))
-        out, left_out = curate(idx)
+        out, left_out = curate(idx, levels[sub])
         files[sub] = json.dumps(out, separators=(",", ":"), sort_keys=True, default=str, ensure_ascii=False)
         size = len(files[sub].encode())
         total += size
-        print(f"  {sub}: {len(idx['entries'])} -> {len(out['entries'])} charts, {size} bytes; left out: {', '.join(left_out) or 'none'}")
+        print(f"  {sub}: {len(idx['entries'])} -> {len(out['entries'])} charts, {size} bytes; {len(left_out)} left out")
     print(f"  together: {total} bytes, {100 * total // LIMIT}% of what one ConfigMap holds")
+    if not json.loads(files["blueprints"])["entries"]:
+        raise SystemExit("no tested blueprint: refusing to write an empty catalogue")
     if total > STOP_AT:
         raise SystemExit(f"more than {STOP_AT} bytes: drop another field or split the catalogue. Nothing was written")
     os.makedirs(OUT, exist_ok=True)
