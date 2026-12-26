@@ -1308,6 +1308,15 @@
       "tested": "The published package installed through Krateo in a kind cluster (Kubernetes 1.37.0) and removed. The operator started and stayed up; changed settings rolled out. No Keycloak server was created with it in this test. Updated from 0.18.1 without replacing anything. A second installation is refused and leaves the first untouched. Whole cluster compared before and after: only the four definitions stay, with their two API entries, as the README says.",
       "written-by": "session blueprints",
       "started-by": "session blueprints"
+    },
+    "external-secrets": {
+      "level": "alpha",
+      "version": "2.15.0",
+      "digest": "36951b3bd20bf598d271ecdb9e415096017525f84de93ede00b7a21d5368e7d4",
+      "date": "2026-12-26",
+      "tested": "The published package installed through Krateo in a kind cluster (Kubernetes 1.37.0) and removed: nothing stays, whole cluster compared before and after. The same content was tested before it was published: updated from 2.14.0 without replacing anything, a changed setting rolled out, secrets from the operator's built-in test store arrived and were updated, and a second installation is refused and leaves the first untouched. No real secret store was used. Every ExternalSecret has to be deleted before the operator, as the README says.",
+      "written-by": "session blueprints",
+      "started-by": "session blueprints"
     }
   }
 }
