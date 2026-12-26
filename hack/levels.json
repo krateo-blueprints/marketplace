@@ -17,10 +17,12 @@
     },
     "team-environment": {
       "level": "beta",
-      "version": "0.1.3",
-      "digest": "2c0d1e4846016004404c9c05432890d7471c607c771c479747c8e9cfbe6aee7e",
-      "date": "2026-12-24",
-      "tested": "The published package installed through Krateo in a kind cluster (Kubernetes 1.37.0) with five sets of values. Used: roles allow and refuse what the form says. Nothing labelled as part of it was left after deletion."
+      "version": "0.1.4",
+      "digest": "2f2d4c6ab2c2ac2ef5024af2adcb24a1513b9df36d97494aaf8c5eb8e502b384",
+      "date": "2026-12-26",
+      "tested": "The published package installed through Krateo core-provider 2.13.187 in a kind cluster (Kubernetes 1.37.0), with one accepted set of values and two refused as intended. An environment made with 0.1.3 was updated and kept its content. Used by impersonated users: an editor ran an app inside the default limits, a viewer could only read, other namespaces could not reach it, and a pod above the quota was refused. After deletion the whole cluster was compared: nothing was left, and the comparison found a planted object first. Not tested: a sign-in through an identity provider.",
+      "written-by": "session acmp",
+      "started-by": "session acmp"
     },
     "web-app": {
       "level": "beta",
