@@ -1259,19 +1259,19 @@
     },
     "azuredevops-provider-kog": {
       "level": "beta",
-      "version": "0.34.1",
-      "digest": "858e6860310032b18458e930f0b8e8337a25075e7ea6a48a04c9cec2ab20f4f5",
-      "date": "2026-12-25",
-      "tested": "Published chart installed through Krateo core-provider 2.13.193 with oasgen-provider 1.22.0 on a kind cluster. On a real Azure DevOps organisation these kinds were created and read back: Environment, GitPush, GitRepository, Pipeline, PipelinePermission, TeamProject; updated: Environment, GitRepository, PipelinePermission, TeamProject; deleted, with a 404 afterwards: Environment, GitRepository, Pipeline, TeamProject; released from the cluster only, having no delete: GitPush, PipelinePermission. The other 19 of the 25 installed types were not used. Removed again through Krateo; the whole cluster was compared before and after, and the comparison found a planted object first. What stayed was only what the README names. A second copy with the same kinds is refused and leaves the first untouched (measured with version 0.34.0, whose templates are identical).",
+      "version": "0.35.0",
+      "date": "2026-12-26",
+      "digest": "65d1d3d8ebb6439d638747fec726a1a0fe2506dfa2450fea1a4e728c42c9c2b1",
+      "tested": "Published chart installed through Krateo core-provider 2.13.193 with oasgen-provider 1.24.0 on a kind cluster (Kubernetes 1.36.4). On a real Azure DevOps organisation these kinds were created and read back: Environment, GitPush, GitRepository, Pipeline, PipelinePermission, TeamProject; changed: Environment, GitRepository, PipelinePermission, TeamProject; deleted, with a 404 afterwards: Environment, GitRepository, Pipeline, TeamProject; released from the cluster only, having no delete: GitPush, PipelinePermission. The other 19 of the 25 installed kinds were not used. Updated from 0.34.1 with live objects, which kept their identity. A second installation is refused and leaves the first untouched. Removed again through Krateo; the whole cluster was compared before and after, and the comparison found a planted object first. What stayed was only what the README names. Not tested with oasgen-provider 1.22.0.",
       "written-by": "session azuredevops-provider-kog",
       "started-by": "session azuredevops-provider-kog"
     },
     "azuredevops-provider-kog-config": {
       "level": "beta",
-      "version": "0.34.1",
-      "digest": "4d10f6e0dfeb10af85d20019098a1920752c713594c152da52e042126fabff06",
-      "date": "2026-12-25",
-      "tested": "Published chart installed through Krateo core-provider 2.13.193 with oasgen-provider 1.22.0 on a kind cluster. Of its Configurations only those of these kinds were used: Environment, GitPush, GitRepository, Pipeline, PipelinePermission, TeamProject. Removed again through Krateo; the whole cluster was compared before and after, and the comparison found a planted object first. What stayed was only what the README names. A second copy in another namespace is allowed and leaves the first untouched (measured with version 0.33.1, whose templates are identical).",
+      "version": "0.35.0",
+      "date": "2026-12-26",
+      "digest": "a85fff46dc139a60cea9a6ccde6eddc5919410f76424642176892664626266a3",
+      "tested": "Published chart installed through Krateo core-provider 2.13.193 with oasgen-provider 1.24.0 on a kind cluster (Kubernetes 1.36.4), together with azuredevops-provider-kog 0.35.0, and used against a real Azure DevOps organisation. Of its Configurations only those of these kinds were used: Environment, GitPush, GitRepository, Pipeline, PipelinePermission, TeamProject. Updated from 0.34.1. Removed again through Krateo; the whole cluster was compared before and after, and the comparison found a planted object first. What stayed was only what the README names. Not tested with oasgen-provider 1.22.0.",
       "written-by": "session azuredevops-provider-kog",
       "started-by": "session azuredevops-provider-kog"
     },
