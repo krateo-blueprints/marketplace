@@ -1317,6 +1317,24 @@
       "tested": "The published package installed through Krateo in a kind cluster (Kubernetes 1.37.0) and removed: nothing stays, whole cluster compared before and after. The same content was tested before it was published: updated from 2.14.0 without replacing anything, a changed setting rolled out, secrets from the operator's built-in test store arrived and were updated, and a second installation is refused and leaves the first untouched. No real secret store was used. Every ExternalSecret has to be deleted before the operator, as the README says.",
       "written-by": "session blueprints",
       "started-by": "session blueprints"
+    },
+    "github-provider-kog": {
+      "level": "alpha",
+      "version": "0.28.1",
+      "digest": "5504680e898a828b28006eeed343b337d50f9b6f952876c56c4b244635fe2bcb",
+      "date": "2026-12-26",
+      "tested": "Installed and removed through Krateo on a fresh Kubernetes 1.36.4 cluster (kind) with core-provider 2.13.194 and oasgen-provider 1.22.0: once with all 34 kinds, and with a repository and a pull request created and deleted against a stand-in for GitHub. Updated from 0.27.2 with resources in use. The whole cluster was compared before and after, and the comparison found the objects planted to test it. What stayed was only what the README names. A second copy in another namespace is refused, and deleting it leaves the first untouched. Nothing was created on the real GitHub in this test.",
+      "written-by": "session github-provider-kog",
+      "started-by": "session github-provider-kog"
+    },
+    "github-provider-kog-config": {
+      "level": "alpha",
+      "version": "0.28.1",
+      "digest": "11d1271b269086517617ea34b352371e3cebd4103da19871fbbdb7f1046d9480",
+      "date": "2026-12-26",
+      "tested": "Installed, updated from 0.27.2 and removed through Krateo together with github-provider-kog, on a fresh Kubernetes 1.36.4 cluster (kind) with core-provider 2.13.194 and oasgen-provider 1.22.0. The settings and the token Secret it names were used for a repository and a pull request against a stand-in for GitHub. The whole cluster was compared before and after. Nothing was created on the real GitHub in this test.",
+      "written-by": "session github-provider-kog",
+      "started-by": "session github-provider-kog"
     }
   }
 }
