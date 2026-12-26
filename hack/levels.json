@@ -1313,10 +1313,10 @@
     },
     "external-secrets": {
       "level": "alpha",
-      "version": "2.15.0",
-      "digest": "36951b3bd20bf598d271ecdb9e415096017525f84de93ede00b7a21d5368e7d4",
+      "version": "3.0.0",
+      "digest": "b20cc887bf907fa52ed802ac73cbc83d8ab4a9326b35d4b54f5ea604a1d4685a",
       "date": "2026-12-26",
-      "tested": "The published package installed through Krateo in a kind cluster (Kubernetes 1.37.0) and removed: nothing stays, whole cluster compared before and after. The same content was tested before it was published: updated from 2.14.0 without replacing anything, a changed setting rolled out, secrets from the operator's built-in test store arrived and were updated, and a second installation is refused and leaves the first untouched. No real secret store was used. Every ExternalSecret has to be deleted before the operator, as the README says.",
+      "tested": "The published package installed through Krateo core-provider 2.13.187 in a kind cluster (Kubernetes 1.37.0) and removed: nothing stays, whole cluster compared before and after. The same content was tested before it was published: updated from 2.15.0 with existing objects and Secrets that stayed the same, a changed setting rolled out, secrets from the operator's built-in test store arrived and were updated, and a second installation is refused and leaves the first untouched. No real secret store was used. Before an update from version 2, read the README: the old format v1beta1 is gone. Every ExternalSecret has to be deleted before the operator, as the README says.",
       "written-by": "session blueprints",
       "started-by": "session blueprints"
     },
