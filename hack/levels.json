@@ -1337,6 +1337,15 @@
       "tested": "Installed, updated from 0.27.2 and removed through Krateo together with github-provider-kog, on a fresh Kubernetes 1.36.4 cluster (kind) with core-provider 2.13.194 and oasgen-provider 1.22.0. The settings and the token Secret it names were used for a repository and a pull request against a stand-in for GitHub. The whole cluster was compared before and after. Nothing was created on the real GitHub in this test.",
       "written-by": "session github-provider-kog",
       "started-by": "session github-provider-kog"
+    },
+    "krateo-azure-aso": {
+      "level": "alpha",
+      "version": "0.1.5",
+      "digest": "7af47a7c2e1c30b831d126a93ac21a7c629aafcfa1551db828983942a8587368",
+      "date": "2026-12-26",
+      "tested": "The published package installed, changed and removed through Krateo core-provider 2.13.187 in a kind cluster (Kubernetes 1.37.0), with cert-manager 1.20.0 and an invented Azure login. The operator ran and accepted an Azure resource group as a server dry run. A second installation in another namespace is refused, and deleting it leaves the first untouched. The whole cluster was compared before and after, and the comparison found a planted object first. What stayed was the definitions of the Azure types and two certificate Secrets, as the README says. Nothing was created in Azure in this test.",
+      "written-by": "session blueprints",
+      "started-by": "session blueprints"
     }
   }
 }
