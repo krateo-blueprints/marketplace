@@ -43,6 +43,18 @@ class Statements(unittest.TestCase):
         kept, _ = build.curate({"entries": {"demo": [{**CHART, "description": "Tested on AWS in one size."}]}}, {"demo": RECORD})
         self.assertEqual(kept["entries"]["demo"][0]["description"], "Tested on AWS in one size.")
 
+    def test_a_record_marks_an_operator_that_does_not_say_it_is_one(self):
+        marked = {**RECORD, "marks": {"kind": "operator", "display-name": "Demo operator"}}
+        self.assertEqual(entry({}, marked)["krateo.io/kind"], "operator")
+        self.assertEqual(entry({}, marked)["krateo.io/display-name"], "Demo operator")
+        self.assertEqual(entry({"krateo.io/kind": "operator"}, marked)["krateo.io/kind"], "operator")
+        self.assertNotIn("krateo.io/kind", entry({}))
+        with self.assertRaises(SystemExit):  # the package says something else about itself
+            entry({"krateo.io/kind": "outcome"}, marked)
+        for marks in ({"kind": "outcome"}, {"certified": "true"}, {"maturity": "stable"}, {"display-name": ""}):
+            with self.assertRaises(SystemExit, msg=marks):
+                entry({}, {**RECORD, "marks": marks})
+
     def test_an_expired_test_stays_with_its_dates(self):
         got = entry({}, {**RECORD, "date": "2020-01-01"})
         self.assertEqual((got["krateo.io/tested-on"], got["krateo.io/tested-until"]), ("2020-01-01", "2020-03-31"))

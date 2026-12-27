@@ -100,6 +100,9 @@ def shorten(entry):
 
 
 UNPROVEN = re.compile(r"\b(not|never|un)[ -]?(yet )?(been )?(yet )?(proven|tested)\b", re.I)
+# The portal shows an entry of the operators list only with krateo.io/kind: operator, and only then says "already installed" instead of offering
+# a second one. A package released before these marks existed gets them from its record. They never replace what the package says itself.
+MARKS = {"kind": {"operator", "definitions"}, "display-name": None, "manages": None, "provides-component": None, "definitions-chart": None}
 OUR_STATEMENTS = {"krateo.io/certified", "krateo.io/maturity", "krateo.io/tested-on", "krateo.io/tested-until"}
 
 
@@ -136,6 +139,11 @@ def curate(idx, levels):
         entry["annotations"] = {k: v for k, v in (entry.get("annotations") or {}).items() if k not in OUR_STATEMENTS}
         entry["annotations"] = {**entry["annotations"], "krateo.io/maturity": record["level"], "krateo.io/tested-on": record["date"],
                                 "krateo.io/tested-until": (datetime.date.fromisoformat(record["date"]) + datetime.timedelta(VALID_DAYS)).isoformat()}
+        for mark, value in (record.get("marks") or {}).items():
+            if mark not in MARKS or not isinstance(value, str) or not value or (MARKS[mark] and value not in MARKS[mark]):
+                raise SystemExit(f"levels.json, {name}: the mark {mark}: {value!r} isn't allowed")
+            if entry["annotations"].setdefault(f"krateo.io/{mark}", value) != value:
+                raise SystemExit(f"{name} {record['version']}: its package says {mark} itself, and something else; take the mark out of its record")
         entries[name] = [entry]
     return {**idx, "entries": entries}, sorted(left_out)
 
@@ -150,6 +158,8 @@ def main():
         size = len(files[sub].encode())
         total += size
         print(f"  {sub}: {len(idx['entries'])} -> {len(out['entries'])} charts, {size} bytes; {len(left_out)} left out")
+    unmarked = [n for n, v in json.loads(files["operators"])["entries"].items() if "krateo.io/kind" not in v[0]["annotations"]]
+    print(f"  NOT SHOWN by the portal, because they have no krateo.io/kind: {', '.join(unmarked) or 'none'}")
     print(f"  together: {total} bytes, {100 * total // LIMIT}% of what one ConfigMap holds")
     if not json.loads(files["blueprints"])["entries"]:
         raise SystemExit("no tested blueprint: refusing to write an empty catalogue")

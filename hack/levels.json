@@ -1264,7 +1264,11 @@
       "digest": "65d1d3d8ebb6439d638747fec726a1a0fe2506dfa2450fea1a4e728c42c9c2b1",
       "tested": "Published chart installed through Krateo core-provider 2.13.193 with oasgen-provider 1.24.0 on a kind cluster (Kubernetes 1.36.4). On a real Azure DevOps organisation these kinds were created and read back: Environment, GitPush, GitRepository, Pipeline, PipelinePermission, TeamProject; changed: Environment, GitRepository, PipelinePermission, TeamProject; deleted, with a 404 afterwards: Environment, GitRepository, Pipeline, TeamProject; released from the cluster only, having no delete: GitPush, PipelinePermission. The other 19 of the 25 installed kinds were not used. Updated from 0.34.1 with live objects, which kept their identity. A second installation is refused and leaves the first untouched. Removed again through Krateo; the whole cluster was compared before and after, and the comparison found a planted object first. What stayed was only what the README names. With oasgen-provider 1.22.0 it was installed, updated from 0.34.1 and removed against a stand-in for Azure DevOps, not the real one.",
       "written-by": "session azuredevops-provider-kog",
-      "started-by": "session azuredevops-provider-kog"
+      "started-by": "session azuredevops-provider-kog",
+      "marks": {
+        "kind": "operator",
+        "display-name": "Azure DevOps operator"
+      }
     },
     "azuredevops-provider-kog-config": {
       "level": "beta",
@@ -1282,7 +1286,14 @@
       "date": "2026-12-25",
       "tested": "The published package installed through Krateo in a kind cluster (Kubernetes 1.37.0) and removed. Used: a PostgreSQL database created, a row written and read back. Updated from 0.29.1 with a running database: it restarted once and kept its data. A second operator is refused. Whole cluster compared before and after: only its 11 resource definitions were left, which its README names.",
       "written-by": "session blueprints",
-      "started-by": "session blueprints"
+      "started-by": "session blueprints",
+      "marks": {
+        "kind": "operator",
+        "display-name": "PostgreSQL operator (CloudNativePG)",
+        "manages": "any-cluster",
+        "provides-component": "cloudnative-pg"
+      },
+      "description": "Runs PostgreSQL databases on the cluster, with the CloudNativePG operator."
     },
     "krateo-gcp-configconnector": {
       "level": "alpha",
@@ -1291,7 +1302,13 @@
       "date": "2026-12-25",
       "tested": "The published package installed through Krateo in a kind cluster (Kubernetes 1.37.0) and removed. The operator started and stayed up without a Google login; nothing was created on Google Cloud. Updated from 0.1.6 without replacing anything. A second installation is refused. Whole cluster compared before and after: nothing was left.",
       "written-by": "session blueprints",
-      "started-by": "session blueprints"
+      "started-by": "session blueprints",
+      "marks": {
+        "kind": "operator",
+        "display-name": "Google Cloud operator",
+        "manages": "google-cloud",
+        "definitions-chart": "krateo-gcp-configconnector-crds"
+      }
     },
     "krateo-gcp-configconnector-crds": {
       "level": "alpha",
@@ -1300,7 +1317,10 @@
       "date": "2026-12-25",
       "tested": "The published package installed through Krateo in a kind cluster (Kubernetes 1.37.0) and removed. Updated from 0.1.6 without replacing anything. A second installation is refused. Whole cluster compared before and after: nothing was left.",
       "written-by": "session blueprints",
-      "started-by": "session blueprints"
+      "started-by": "session blueprints",
+      "marks": {
+        "kind": "definitions"
+      }
     },
     "keycloak-operator": {
       "level": "alpha",
@@ -1309,7 +1329,13 @@
       "date": "2026-12-26",
       "tested": "The published package installed through Krateo in a kind cluster (Kubernetes 1.37.0) and removed. The operator started and stayed up; changed settings rolled out. No Keycloak server was created with it in this test. Updated from 0.18.1 without replacing anything. A second installation is refused and leaves the first untouched. Whole cluster compared before and after: only the four definitions stay, with their two API entries, as the README says.",
       "written-by": "session blueprints",
-      "started-by": "session blueprints"
+      "started-by": "session blueprints",
+      "marks": {
+        "kind": "operator",
+        "display-name": "Keycloak operator",
+        "manages": "any-cluster",
+        "provides-component": "keycloak-operator"
+      }
     },
     "external-secrets": {
       "level": "alpha",
@@ -1318,7 +1344,14 @@
       "date": "2026-12-26",
       "tested": "The published package installed through Krateo core-provider 2.13.187 in a kind cluster (Kubernetes 1.37.0) and removed: nothing stays, whole cluster compared before and after. The same content was tested before it was published: updated from 2.15.0 with existing objects and Secrets that stayed the same, a changed setting rolled out, secrets from the operator's built-in test store arrived and were updated, and a second installation is refused and leaves the first untouched. No real secret store was used. Before an update from version 2, read the README: the old format v1beta1 is gone. Every ExternalSecret has to be deleted before the operator, as the README says.",
       "written-by": "session blueprints",
-      "started-by": "session blueprints"
+      "started-by": "session blueprints",
+      "marks": {
+        "kind": "operator",
+        "display-name": "External Secrets operator",
+        "manages": "any-cluster",
+        "provides-component": "external-secrets"
+      },
+      "description": "Copies secrets from a secret store into Kubernetes Secrets and keeps them up to date, with the External Secrets operator."
     },
     "github-provider-kog": {
       "level": "beta",
@@ -1327,7 +1360,12 @@
       "date": "2026-12-26",
       "tested": "The published packages were installed through Krateo core-provider 2.13.194 with oasgen-provider 1.22.0 in a kind cluster (Kubernetes 1.36.4) and used against github.com. Repository, GitRef, RepoContent, PullRequest, CustomProperty and RepoCustomPropertyValue were created and used. Changes made outside Krateo to the repository description and to a property value were put back in 47 and 77 seconds. The repository and the property definitions were deleted, and both charts were removed; the whole cluster was compared, and what stayed was only what the README names. In a second test, with a stand-in for GitHub, all 34 kinds were installed, 0.27.2 was updated with resources in use, and a second copy in another namespace was refused without touching the first. Not tested on github.com: the other 28 kinds, GitHub Enterprise, public repositories, rulesets and required checks, updates, and deleting a file through its resource. Deleting a PullRequest resource doesn't close the pull request on GitHub.",
       "written-by": "session github-provider-kog",
-      "started-by": "session github-provider-kog"
+      "started-by": "session github-provider-kog",
+      "marks": {
+        "kind": "operator",
+        "display-name": "GitHub operator",
+        "manages": "github"
+      }
     },
     "github-provider-kog-config": {
       "level": "beta",
@@ -1345,7 +1383,13 @@
       "date": "2026-12-26",
       "tested": "The published package installed, changed and removed through Krateo core-provider 2.13.187 in a kind cluster (Kubernetes 1.37.0), with cert-manager 1.20.0 and an invented Azure login. The operator ran and accepted an Azure resource group as a server dry run. A second installation in another namespace is refused, and deleting it leaves the first untouched. The whole cluster was compared before and after, and the comparison found a planted object first. What stayed was the definitions of the Azure types and two certificate Secrets, as the README says. Nothing was created in Azure in this test.",
       "written-by": "session blueprints",
-      "started-by": "session blueprints"
+      "started-by": "session blueprints",
+      "marks": {
+        "kind": "operator",
+        "display-name": "Azure operator",
+        "manages": "azure",
+        "provides-component": "azure-service-operator"
+      }
     },
     "ovhcloud-provider-kog": {
       "level": "alpha",

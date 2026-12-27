@@ -41,6 +41,9 @@ A chart is in the catalogue only if a test run is recorded for it in `hack/level
 - **beta:** also created, used and deleted once on the real cloud; without a cloud: its result was really used in the test cluster
 - **stable:** the real run is repeated for every new version, started by someone other than the author
 
+The portal shows an entry of the operators list only if it carries `krateo.io/kind: operator`. For a package released without that mark, the
+record can add it, with a readable name and what it manages (`marks`). It never replaces what the package says itself.
+
 A record counts for 90 days. After that the chart stays in the catalogue and the portal shows its test as expired, without a level. If a
 repeated test fails, take the record out. The script writes the level into `krateo.io/maturity`,
 whatever label the chart itself carries, and adds `krateo.io/tested-on` and
