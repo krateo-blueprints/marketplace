@@ -1295,7 +1295,8 @@
         "manages": "any-cluster",
         "provides-component": "cloudnative-pg"
       },
-      "description": "Runs PostgreSQL databases on the cluster, with the CloudNativePG operator."
+      "description": "Runs PostgreSQL databases on the cluster, with the CloudNativePG operator.",
+      "hold": "can come with the platform; back in the list once the portal can tell"
     },
     "krateo-gcp-configconnector": {
       "level": "alpha",
@@ -1337,7 +1338,8 @@
         "display-name": "Keycloak operator",
         "manages": "any-cluster",
         "provides-component": "keycloak-operator"
-      }
+      },
+      "hold": "can come with the platform; back in the list once the portal can tell"
     },
     "external-secrets": {
       "level": "alpha",
@@ -1353,7 +1355,8 @@
         "manages": "any-cluster",
         "provides-component": "external-secrets"
       },
-      "description": "Copies secrets from a secret store into Kubernetes Secrets and keeps them up to date, with the External Secrets operator."
+      "description": "Copies secrets from a secret store into Kubernetes Secrets and keeps them up to date, with the External Secrets operator.",
+      "hold": "can come with the platform; back in the list once the portal can tell"
     },
     "github-provider-kog": {
       "level": "beta",
@@ -1367,7 +1370,8 @@
         "kind": "operator",
         "display-name": "GitHub operator",
         "manages": "github"
-      }
+      },
+      "hold": "can come with the platform; back in the list once the portal can tell"
     },
     "github-provider-kog-config": {
       "level": "beta",
