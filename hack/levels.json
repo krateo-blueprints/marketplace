@@ -1364,6 +1364,15 @@
       "tested": "The published package installed and removed through Krateo core-provider 2.13.187 with oasgen-provider 1.24.0 in a kind cluster (Kubernetes 1.37.0), together with ovhcloud-provider-kog 0.1.1 and External Secrets 2.15.0. Both settings objects were created and removed; nothing of this chart stayed. With a token of one's own Krateo shows its readiness as unknown, although the settings are there. Before it was published, the same templates fetched and renewed the login from a stand-in for OVHcloud. Fetching it from OVHcloud itself was not tested.",
       "written-by": "session blueprints",
       "started-by": "session blueprints"
+    },
+    "krateo-private-ca": {
+      "level": "beta",
+      "version": "0.2.1",
+      "digest": "971adbd37facae9b07a51b83182967e8f1f4a3ec08e1935ac2210ec87cd2b16f",
+      "date": "2026-12-27",
+      "tested": "The published package installed through Krateo core-provider 2.13.187 in a kind cluster (Kubernetes 1.37.0, cert-manager 1.21.3, approver-policy 0.29.0, trust-manager 0.26.0) and removed. Used: certificates issued for the listed names, also for one added later. Its rules were the same in 0.2.0, where a certificate was checked against the published CA certificate, another name was denied and a namespace that isn't listed got none. A second copy is refused and leaves the first untouched. Installed again over the Secret of an earlier installation: same CA certificate. Whole cluster compared before and after: only the CA's Secret stays, which the README names with the command that removes it.",
+      "written-by": "session keycloak-provider-kog",
+      "started-by": "session blueprints"
     }
   }
 }
