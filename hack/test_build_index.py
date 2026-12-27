@@ -7,6 +7,9 @@ import unittest
 spec = importlib.util.spec_from_file_location("build_index", pathlib.Path(__file__).with_name("build-index.py"))
 build = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(build)
+spec = importlib.util.spec_from_file_location("check_size", pathlib.Path(__file__).with_name("check_size.py"))
+size = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(size)
 
 DIGEST = "a" * 64
 CHART = {"name": "demo", "version": "1.0.0", "digest": DIGEST, "urls": ["https://example.com/demo-1.0.0.tgz"]}
@@ -70,6 +73,25 @@ class Statements(unittest.TestCase):
     def test_another_package_than_the_tested_one_stops_the_build(self):
         with self.assertRaises(SystemExit):
             entry({}, {**RECORD, "digest": "b" * 64})
+
+
+class Size(unittest.TestCase):
+    def rendered(self, length):
+        return "kind: ConfigMap\nmetadata: {name: x}\ndata: {k: '" + "a" * (length - 1) + "'}\n"
+
+    def test_the_last_size_that_fits_passes(self):
+        found = size.sizes(self.rendered(build.STOP_AT))
+        self.assertEqual(found, {"x": build.STOP_AT})
+        size.check(found)
+
+    def test_one_byte_more_stops_well_below_the_limit_of_kubernetes(self):
+        self.assertLess(build.STOP_AT, build.LIMIT)
+        with self.assertRaises(SystemExit):
+            size.check(size.sizes(self.rendered(build.STOP_AT + 1)))
+
+    def test_no_configmap_is_not_a_pass(self):
+        with self.assertRaises(SystemExit):
+            size.check(size.sizes("kind: Secret\nmetadata: {name: x}\n"))
 
 
 if __name__ == "__main__":

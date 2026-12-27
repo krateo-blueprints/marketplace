@@ -38,6 +38,9 @@ jobs:
       - name: Install Helm
         uses: azure/setup-helm@v4
 
+      - name: Check that the catalogue fits into its ConfigMap
+        run: python3 hack/check_size.py
+
       - name: Resolve version and registry
         run: |
           echo "VERSION=${GITHUB_REF_NAME}" >> "$GITHUB_ENV"

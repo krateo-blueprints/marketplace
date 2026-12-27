@@ -29,6 +29,7 @@ leaves out:
 - charts that are given up (`RETIRED`)
 - what the portal never reads (`DROP_FIELDS`, `DROP_ANNOTATIONS`, and every address after the first), because the whole copy has to
   fit into one ConfigMap of at most 1 MiB. The script writes nothing when the result gets too close to that.
+  `hack/check_size.py` counts the rendered ConfigMap again on every pull request and before every release.
 
 All `krateo.io/*` annotations stay: the portal walks them by name. The first address stays **as it is**; for mirrors, the installer's
 `registries[]` rewrites it.

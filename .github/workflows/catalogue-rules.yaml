@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "hack/**"
+      - "krateo-marketplace-catalog/**"
       - ".github/workflows/catalogue-rules.yaml"
 
 permissions:
@@ -18,3 +19,4 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 hack/test_build_index.py -v
+      - run: python3 hack/check_size.py # the rendered ConfigMap has to stay below what Kubernetes accepts
