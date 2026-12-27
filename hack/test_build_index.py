@@ -59,6 +59,10 @@ class Statements(unittest.TestCase):
         got = entry({}, {**RECORD, "date": "2020-01-01"})
         self.assertEqual((got["krateo.io/tested-on"], got["krateo.io/tested-until"]), ("2020-01-01", "2020-03-31"))
 
+    def test_a_tested_chart_can_be_held_back(self):
+        index, left_out = build.curate({"entries": {"demo": [CHART]}}, {"demo": {**RECORD, "hold": "waits for a fix"}})
+        self.assertEqual((index["entries"], left_out), ({}, ["demo"]))
+
     def test_an_untested_chart_is_left_out(self):
         index, left_out = build.curate({"entries": {"demo": [CHART]}}, {})
         self.assertEqual((index["entries"], left_out), ({}, ["demo"]))

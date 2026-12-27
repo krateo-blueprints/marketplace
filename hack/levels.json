@@ -38,7 +38,8 @@
       "date": "2026-12-25",
       "tested": "The published package installed through Krateo in a kind cluster (Kubernetes 1.37.0) and removed. It ran against a stand-in for GitHub's API, not against GitHub itself: the repository was requested once and the application answered. Whole cluster compared before and after: only an expired Lease was left, which the repository's README names.",
       "written-by": "session acmp",
-      "started-by": "session acmp"
+      "started-by": "session acmp",
+      "hold": "not in the first list; it waits for the version that is meant for it"
     },
     "openstack-network": {
       "level": "alpha",
@@ -56,7 +57,8 @@
       "date": "2026-12-25",
       "tested": "The published package installed through Krateo in a kind cluster (Kubernetes 1.37.0) and removed. The new platform's control plane started and its API answered. Nobody used it, and its own workloads were not run. Whole cluster compared before and after: only an expired Lease was left, which the repository's README names.",
       "written-by": "session acmp",
-      "started-by": "session acmp"
+      "started-by": "session acmp",
+      "hold": "it is ordered through its own form, not installed from the Marketplace"
     }
   },
   "operators": {

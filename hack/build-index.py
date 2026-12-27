@@ -54,7 +54,8 @@ DROP_ANNOTATIONS = "org.opencontainers.image."
 
 # Kubernetes refuses a ConfigMap whose data is larger than 1 MiB. Stop earlier, so that a few more charts still fit.
 LIMIT = 1024 * 1024
-STOP_AT = LIMIT * 95 // 100
+WARN_AT = LIMIT * 70 // 100
+STOP_AT = LIMIT * 85 // 100  # the other fields of the ConfigMap count too
 
 # The passed test runs. Only a chart with a record here gets into the catalogue, and its level comes from here, not from the label in the
 # chart. A record is valid for 90 days from its run. After that the chart stays, and the portal shows its test as expired; a chart whose repeated
@@ -121,6 +122,10 @@ def curate(idx, levels):
             left_out.append(name)
             continue
         record = levels[name]
+        if record.get("hold"):  # tested, and still not offered; the reason is in the record
+            print(f"  HELD BACK: {name} {record['version']}: {record['hold']}")
+            left_out.append(name)
+            continue
         tested = next((v for v in released if v["version"] == record["version"]), None)
         if tested is None:
             raise SystemExit(f"{name}: the index doesn't have the tested version {record['version']}")
@@ -163,6 +168,8 @@ def main():
     print(f"  together: {total} bytes, {100 * total // LIMIT}% of what one ConfigMap holds")
     if not json.loads(files["blueprints"])["entries"]:
         raise SystemExit("no tested blueprint: refusing to write an empty catalogue")
+    if total > WARN_AT:
+        print(f"  WARNING: more than {WARN_AT} bytes; the build stops at {STOP_AT}")
     if total > STOP_AT:
         raise SystemExit(f"more than {STOP_AT} bytes: drop another field or split the catalogue. Nothing was written")
     os.makedirs(OUT, exist_ok=True)
