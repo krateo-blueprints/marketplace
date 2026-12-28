@@ -1,5 +1,15 @@
 {
   "blueprints": {
+    "app-with-repo": {
+      "level": "alpha",
+      "version": "0.1.5",
+      "digest": "eca8806859d1b18b2f69835a070c24a4a224fb5a6ae64c0ef8d8a86534173dd3",
+      "date": "2026-12-25",
+      "tested": "The published package installed through Krateo in a kind cluster (Kubernetes 1.37.0) and removed. It ran against a stand-in for GitHub's API, not against GitHub itself: the repository was requested once and the application answered. Whole cluster compared before and after: only an expired Lease was left, which the repository's README names.",
+      "written-by": "session acmp",
+      "started-by": "session acmp",
+      "hold": "not in the first list; it waits for the version that is meant for it"
+    },
     "aws-postgresql": {
       "level": "beta",
       "version": "0.6.0",
@@ -15,31 +25,14 @@
       "date": "2026-12-24",
       "tested": "The published package created, used and deleted on AWS (eu-central-1) through Krateo; nothing of the run was left in the account. Used: a program installed and run on the machine."
     },
-    "team-environment": {
-      "level": "beta",
-      "version": "0.1.4",
-      "digest": "2f2d4c6ab2c2ac2ef5024af2adcb24a1513b9df36d97494aaf8c5eb8e502b384",
-      "date": "2026-12-26",
-      "tested": "The published package installed through Krateo core-provider 2.13.187 in a kind cluster (Kubernetes 1.37.0), with one accepted set of values and two refused as intended. An environment made with 0.1.3 was updated and kept its content. Used by impersonated users: an editor ran an app inside the default limits, a viewer could only read, other namespaces could not reach it, and a pod above the quota was refused. After deletion the whole cluster was compared: nothing was left, and the comparison found a planted object first. Not tested: a sign-in through an identity provider.",
-      "written-by": "session acmp",
-      "started-by": "session acmp"
-    },
-    "web-app": {
-      "level": "beta",
-      "version": "0.1.1",
-      "digest": "2cc393885dacd8c4217de71dcb33b73f0a2bc7ca05d6c989af92e0cfc61327a7",
-      "date": "2026-12-24",
-      "tested": "The published package installed through Krateo in a kind cluster (Kubernetes 1.37.0) with two sets of values, one of them scaling by itself. Used: the page answered with the title and message from the form. Nothing labelled as part of it was left after deletion."
-    },
-    "app-with-repo": {
+    "azure-virtual-machine": {
       "level": "alpha",
-      "version": "0.1.5",
-      "digest": "eca8806859d1b18b2f69835a070c24a4a224fb5a6ae64c0ef8d8a86534173dd3",
-      "date": "2026-12-25",
-      "tested": "The published package installed through Krateo in a kind cluster (Kubernetes 1.37.0) and removed. It ran against a stand-in for GitHub's API, not against GitHub itself: the repository was requested once and the application answered. Whole cluster compared before and after: only an expired Lease was left, which the repository's README names.",
-      "written-by": "session acmp",
-      "started-by": "session acmp",
-      "hold": "not in the first list; it waits for the version that is meant for it"
+      "version": "0.1.6",
+      "digest": "8a0c5ad5b243e4b52a080a7bceb7b19982b6cb11df93c262235a949a68d3cb7a",
+      "date": "2026-12-28",
+      "tested": "The published package installed and removed through Krateo core-provider 2.13.187 in a kind cluster (Kubernetes 1.37.0), with cert-manager 1.20.0 and without an Azure login, together with krateo-azure-aso 0.1.6. Its 8 Azure objects were created in the cluster and accepted by the operator; the machine itself was not created in this test. Open address ranges, private keys, ECDSA keys, unknown regions and sizes and wrong disk sizes are refused. The whole cluster was compared before and after, and the comparison found a planted object first; nothing of the blueprint stayed. Before it was published, the same chart created, changed and deleted a small machine on real Azure (westeurope, 2026-12-28), with a login over SSH, and nothing was left there. The published package itself was not used on Azure.",
+      "written-by": "session blueprints",
+      "started-by": "session blueprints"
     },
     "openstack-network": {
       "level": "alpha",
@@ -59,6 +52,22 @@
       "written-by": "session acmp",
       "started-by": "session acmp",
       "hold": "it is ordered through its own form, not installed from the Marketplace"
+    },
+    "team-environment": {
+      "level": "beta",
+      "version": "0.1.4",
+      "digest": "2f2d4c6ab2c2ac2ef5024af2adcb24a1513b9df36d97494aaf8c5eb8e502b384",
+      "date": "2026-12-26",
+      "tested": "The published package installed through Krateo core-provider 2.13.187 in a kind cluster (Kubernetes 1.37.0), with one accepted set of values and two refused as intended. An environment made with 0.1.3 was updated and kept its content. Used by impersonated users: an editor ran an app inside the default limits, a viewer could only read, other namespaces could not reach it, and a pod above the quota was refused. After deletion the whole cluster was compared: nothing was left, and the comparison found a planted object first. Not tested: a sign-in through an identity provider.",
+      "written-by": "session acmp",
+      "started-by": "session acmp"
+    },
+    "web-app": {
+      "level": "beta",
+      "version": "0.1.1",
+      "digest": "2cc393885dacd8c4217de71dcb33b73f0a2bc7ca05d6c989af92e0cfc61327a7",
+      "date": "2026-12-24",
+      "tested": "The published package installed through Krateo in a kind cluster (Kubernetes 1.37.0) with two sets of values, one of them scaling by itself. Used: the page answered with the title and message from the form. Nothing labelled as part of it was left after deletion."
     }
   },
   "operators": {
@@ -1270,7 +1279,8 @@
       "marks": {
         "kind": "operator",
         "display-name": "Azure DevOps operator"
-      }
+      },
+      "description": "Operator for Azure DevOps: projects, Git repositories, pipelines, permissions, service connections, variable groups, artifact feeds, teams, groups and users as Kubernetes objects, made with Krateo's oasgen-provider. Give the installation a short name, at most 11 characters, for example ado. With longer names some resource types don't become ready (oasgen-provider 1.22.0 to 1.25.0)."
     },
     "azuredevops-provider-kog-config": {
       "level": "beta",
@@ -1384,18 +1394,12 @@
     },
     "krateo-azure-aso": {
       "level": "alpha",
-      "version": "0.1.5",
-      "digest": "7af47a7c2e1c30b831d126a93ac21a7c629aafcfa1551db828983942a8587368",
-      "date": "2026-12-26",
-      "tested": "The published package installed, changed and removed through Krateo core-provider 2.13.187 in a kind cluster (Kubernetes 1.37.0), with cert-manager 1.20.0 and an invented Azure login. The operator ran and accepted an Azure resource group as a server dry run. A second installation in another namespace is refused, and deleting it leaves the first untouched. The whole cluster was compared before and after, and the comparison found a planted object first. What stayed was the definitions of the Azure types and two certificate Secrets, as the README says. Nothing was created in Azure in this test.",
+      "version": "0.1.6",
+      "digest": "022463e62fd8698a196d81bbb66cc6334f9fe0c7b65251f288031b588936ee24",
+      "date": "2026-12-28",
+      "tested": "The published package installed and removed through Krateo core-provider 2.13.187 in a kind cluster (Kubernetes 1.37.0), with cert-manager 1.20.0 and without an Azure login. The operator ran and accepted the 8 objects of azure-virtual-machine 0.1.6. A second installation in another namespace is refused, and deleting it leaves the first untouched. The whole cluster was compared before and after, and the comparison found a planted object first. What stayed was the definitions of the Azure types and two certificate Secrets, as the README says. The same operator version ran a small machine on real Azure on 2026-12-28, installed from the chart before its release; the published package itself was not used on Azure.",
       "written-by": "session blueprints",
-      "started-by": "session blueprints",
-      "marks": {
-        "kind": "operator",
-        "display-name": "Azure operator",
-        "manages": "azure",
-        "provides-component": "azure-service-operator"
-      }
+      "started-by": "session blueprints"
     },
     "ovhcloud-provider-kog": {
       "level": "alpha",
