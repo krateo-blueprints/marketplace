@@ -153,12 +153,21 @@ def curate(idx, levels):
     return {**idx, "entries": entries}, sorted(left_out)
 
 
+def with_repository(index, channel):
+    """The address the portal installs from. Without repoBase it takes the folder of the package, and a GitHub release has no index.yaml there."""
+    for versions in index["entries"].values():
+        for v in versions:
+            v["repoBase"] = f"{BASE}/{channel}"
+    return index
+
+
 def main():
     total, files, levels = 0, {}, load_levels()
     for sub in ("blueprints", "operators"):
         with urllib.request.urlopen(f"{BASE}/{sub}/index.yaml", timeout=60) as r:
             idx = yaml.load(r.read(), Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader))
         out, left_out = curate(idx, levels[sub])
+        with_repository(out, sub)
         files[sub] = json.dumps(out, separators=(",", ":"), sort_keys=True, default=str, ensure_ascii=False)
         size = len(files[sub].encode())
         total += size

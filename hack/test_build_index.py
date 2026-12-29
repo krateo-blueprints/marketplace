@@ -1,5 +1,7 @@
 """python3 hack/test_build_index.py: rules of the catalogue that must not break. No network."""
 import copy
+import hashlib
+import importlib.machinery
 import importlib.util
 import pathlib
 import unittest
@@ -10,6 +12,11 @@ spec.loader.exec_module(build)
 spec = importlib.util.spec_from_file_location("check_size", pathlib.Path(__file__).with_name("check_size.py"))
 size = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(size)
+
+loader = importlib.machinery.SourceFileLoader("release_preflight", str(pathlib.Path(__file__).with_name("release-preflight")))
+spec = importlib.util.spec_from_loader("release_preflight", loader)
+preflight = importlib.util.module_from_spec(spec)
+loader.exec_module(preflight)
 
 DIGEST = "a" * 64
 CHART = {"name": "demo", "version": "1.0.0", "digest": DIGEST, "urls": ["https://example.com/demo-1.0.0.tgz"]}
@@ -73,6 +80,63 @@ class Statements(unittest.TestCase):
     def test_another_package_than_the_tested_one_stops_the_build(self):
         with self.assertRaises(SystemExit):
             entry({}, {**RECORD, "digest": "b" * 64})
+
+
+class Install(unittest.TestCase):
+    PACKAGE = b"package"
+    SUM = hashlib.sha256(PACKAGE).hexdigest()
+    INDEX = f"""apiVersion: v1
+entries:
+  demo:
+  - annotations:
+      version: 9.9.9
+    apiVersion: v2
+    dependencies:
+    - name: other
+      version: 7.7.7
+    digest: {SUM}
+    name: demo
+    version: 1.0.0
+  - digest: {"b" * 64}
+    version: 0.9.0
+  second:
+  - digest: {"c" * 64}
+    version: "1.0.0"
+generated: "2026-12-29T00:00:00Z"
+"""
+
+    def problem(self, base, version="1.0.0", name="demo"):
+        pages = {"https://host/release/demo.tgz": self.PACKAGE, "https://host/charts/index.yaml": self.INDEX.encode()}
+
+        def fetch(url):
+            if url not in pages:
+                raise OSError("404")
+            return pages[url]
+        original, preflight.fetch = preflight.fetch, fetch
+        preflight.read_repository.cache_clear()
+        try:
+            return preflight.check(("blueprints", name, version, "https://host/release/demo.tgz", self.SUM, base))
+        finally:
+            preflight.fetch = original
+
+    def test_the_index_is_read_as_helm_writes_it(self):
+        self.assertEqual(preflight.packages(self.INDEX), {("demo", "1.0.0"): self.SUM, ("demo", "0.9.0"): "b" * 64, ("second", "1.0.0"): "c" * 64})
+        self.assertEqual(preflight.packages("<html>not found</html>"), {})
+
+    def test_an_entry_that_can_be_installed_passes(self):
+        self.assertIsNone(self.problem("https://host/charts"))
+
+    def test_a_wrong_address_stops_the_release(self):
+        self.assertIn("index.yaml", self.problem("https://host/wrong"))
+        self.assertIn("https://host/release/index.yaml", self.problem(""))  # no repoBase: the folder of the package
+        self.assertIn("doesn't have this version", self.problem("https://host/charts", version="2.0.0"))
+        self.assertIn("another package", self.problem("https://host/charts", version="0.9.0"))
+        self.assertIn("another package", self.problem("https://host/charts", name="second"))
+
+    def test_every_entry_gets_its_repository(self):
+        index, _ = build.curate({"entries": {"demo": [{**CHART, "repoBase": "https://elsewhere"}]}}, {"demo": RECORD})
+        build.with_repository(index, "operators")
+        self.assertEqual(index["entries"]["demo"][0]["repoBase"], f"{build.BASE}/operators")
 
 
 class Size(unittest.TestCase):
