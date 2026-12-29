@@ -31,6 +31,10 @@ leaves out:
   fit into one ConfigMap of at most 1 MiB. The script writes nothing when the result gets too close to that.
   `hack/check_size.py` counts the rendered ConfigMap again on every pull request and before every release.
 
+Every entry gets `repoBase`, the chart repository it is installed from: the portal's Install button registers a chart by repository, name and
+version. Without it the portal takes the folder of the package, and a GitHub release has no `index.yaml` there.
+`hack/release-preflight` follows both addresses of every entry before every release.
+
 All `krateo.io/*` annotations stay: the portal walks them by name. The first address stays **as it is**; for mirrors, the installer's
 `registries[]` rewrites it.
 

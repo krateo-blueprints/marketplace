@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""Refuses a release whose catalogue points at a package that can't be fetched, or that differs from its digest.
+"""Refuses a release whose catalogue points at a package that can't be fetched, that differs from its digest, or that can't be installed.
+
+Installed means: the way the portal's Install button does it. It registers the chart by its repository (repoBase, or the folder of the package),
+name and version, so that repository's index.yaml has to answer and name exactly this package.
 
 Runs before every release (release-tag.yaml, job release-preflight) and by hand: hack/release-preflight
 Reads anonymously, as a cluster does. Standard library only. Exit 0: every package was fetched and matches; 1: at least one
 does not; 2: the check itself could not run, so nothing is known.
 """
-import concurrent.futures, hashlib, json, pathlib, sys, time, urllib.error, urllib.request
+import concurrent.futures, functools, hashlib, json, pathlib, re, sys, threading, time, urllib.error, urllib.request
 
 FILES = pathlib.Path(__file__).resolve().parent.parent / "krateo-marketplace-catalog" / "files"
 
@@ -24,8 +27,43 @@ def fetch(url):
         time.sleep(2 ** attempt)
 
 
+def packages(text):
+    """{(chart, version): digest} of an index.yaml, as Helm writes it. Anything else gives no entries, which is a finding."""
+    found, chart, item = {}, None, {}
+    inside = False
+    for line in text.splitlines() + ["end:"]:
+        if re.match(r"\S", line) and not line.startswith("- "):
+            inside = line.startswith("entries:")
+        new_chart = re.match(r"  ([^\s:-][^\s:]*):", line)
+        if not inside or new_chart or line.startswith("  - "):
+            if chart and item.get("version"):
+                found[chart, item["version"]] = item.get("digest", "")
+            item = {}
+        if not inside:
+            chart = None
+        elif new_chart:
+            chart = new_chart[1]
+        field = re.match(r"  (?:- |  )(version|digest): [\"']?([^\"'\s]+)", line)
+        if inside and field:
+            item[field[1]] = field[2]
+    return found
+
+
+LOCK = threading.Lock()
+
+
+@functools.lru_cache(None)
+def read_repository(base):
+    return packages(fetch(base + "/index.yaml").decode())
+
+
+def repository(base):
+    with LOCK:  # one download per repository, not one per chart
+        return read_repository(base)
+
+
 def check(entry):
-    channel, name, version, url, digest = entry
+    channel, name, version, url, digest, base = entry
     where = f"{channel} {name} {version}"
     if not url or not digest:
         return f"{where}: no address or no digest in the catalogue"
@@ -33,7 +71,18 @@ def check(entry):
         got = hashlib.sha256(fetch(url)).hexdigest()
     except Exception as e:  # any failure is a finding, never a pass
         return f"{where}: {url}: {type(e).__name__}: {e}"
-    return None if got == digest.removeprefix("sha256:") else f"{where}: {url}: the package differs from its digest"
+    if got != digest.removeprefix("sha256:"):
+        return f"{where}: {url}: the package differs from its digest"
+    if url.startswith("oci://"):
+        return None
+    base = (base or url.rsplit("/", 1)[0]).rstrip("/")
+    try:
+        listed = repository(base).get((name, version))
+    except Exception as e:
+        return f"{where}: can't be installed: {base}/index.yaml: {type(e).__name__}: {e}"
+    if listed is None:
+        return f"{where}: can't be installed: {base}/index.yaml doesn't have this version"
+    return None if listed.removeprefix("sha256:") == got else f"{where}: can't be installed: {base}/index.yaml names another package"
 
 
 def main():
@@ -42,7 +91,7 @@ def main():
         for channel in ("blueprints", "operators"):
             for name, versions in json.loads((FILES / f"{channel}-index.json").read_text())["entries"].items():
                 for v in versions:
-                    entries.append((channel, name, v["version"], (v.get("urls") or [""])[0], v.get("digest", "")))
+                    entries.append((channel, name, v["version"], (v.get("urls") or [""])[0], v.get("digest", ""), v.get("repoBase", "")))
     except (OSError, ValueError, KeyError) as e:
         print(f"::error::the catalogue can't be read: {type(e).__name__}: {e}")
         return 2
@@ -53,7 +102,7 @@ def main():
         problems = [p for p in pool.map(check, entries) if p]
     for p in problems:
         print(f"::error::{p}")
-    print(f"{len(entries)} packages checked, {len(problems)} with a problem")
+    print(f"{len(entries)} packages and their repositories checked, {len(problems)} with a problem")
     return 1 if problems else 0
 
 

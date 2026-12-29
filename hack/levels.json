@@ -65,10 +65,10 @@
     },
     "web-app": {
       "level": "beta",
-      "version": "0.1.1",
-      "digest": "2cc393885dacd8c4217de71dcb33b73f0a2bc7ca05d6c989af92e0cfc61327a7",
-      "date": "2026-12-24",
-      "tested": "The published package installed through Krateo in a kind cluster (Kubernetes 1.37.0) with two sets of values, one of them scaling by itself. Used: the page answered with the title and message from the form. Nothing labelled as part of it was left after deletion."
+      "version": "0.1.2",
+      "digest": "123869968399f5a1bd14331f4bf69213833b7f8c1fd63618164a7e3b8df4a6ec",
+      "date": "2026-12-29",
+      "tested": "The published package installed through Krateo in a kind cluster (Kubernetes 1.37.0) with two orders, one of them scaling by itself. Used: the page answered with the title and message from the form. An order made with 0.1.1 was updated and showed the same page. Nothing was left after deletion."
     }
   },
   "operators": {
