@@ -1271,24 +1271,25 @@
     },
     "azuredevops-provider-kog": {
       "level": "beta",
-      "version": "0.35.0",
-      "date": "2026-12-26",
-      "digest": "65d1d3d8ebb6439d638747fec726a1a0fe2506dfa2450fea1a4e728c42c9c2b1",
-      "tested": "Published chart installed through Krateo core-provider 2.13.193 with oasgen-provider 1.24.0 on a kind cluster (Kubernetes 1.36.4). On a real Azure DevOps organisation these kinds were created and read back: Environment, GitPush, GitRepository, Pipeline, PipelinePermission, TeamProject; changed: Environment, GitRepository, PipelinePermission, TeamProject; deleted, with a 404 afterwards: Environment, GitRepository, Pipeline, TeamProject; released from the cluster only, having no delete: GitPush, PipelinePermission. The other 19 of the 25 installed kinds were not used. Updated from 0.34.1 with live objects, which kept their identity. A second installation is refused and leaves the first untouched. Removed again through Krateo; the whole cluster was compared before and after, and the comparison found a planted object first. What stayed was only what the README names. With oasgen-provider 1.22.0 it was installed, updated from 0.34.1 and removed against a stand-in for Azure DevOps, not the real one.",
+      "version": "0.36.0",
+      "date": "2026-12-29",
+      "digest": "59007483f944ba07afe036c5ce8ea89237fb7c42e82b38b15b2ce65856e38f3e",
+      "tested": "Published package installed through Krateo core-provider 2.13.194 with oasgen-provider 1.24.2 on a kind cluster (Kubernetes 1.36.4). On a real Azure DevOps Services organisation these kinds were created and read back: Environment, GitPush, GitRepository, Pipeline, PipelinePermission, TeamProject; changed: Environment, GitRepository, PipelinePermission, TeamProject; deleted, with a 404 afterwards: Environment, GitRepository, Pipeline, TeamProject; released from the cluster only, having no delete: GitPush, PipelinePermission. The other 19 of the 25 installed kinds were not used. Updated from 0.35.0 with live objects, which kept their identity. A second installation is refused and leaves the first untouched. Removed again through Krateo; the whole cluster was compared before and after, and the comparison found a planted object first. What stayed was only what the README names. Not tested: Azure DevOps Server, and long installation names on the real Azure DevOps (only against a stand-in).",
       "written-by": "session azuredevops-provider-kog",
       "started-by": "session azuredevops-provider-kog",
       "marks": {
         "kind": "operator",
-        "display-name": "Azure DevOps operator"
+        "display-name": "Azure DevOps operator",
+        "settings-chart": "azuredevops-provider-kog-config"
       },
-      "description": "Operator for Azure DevOps: projects, Git repositories, pipelines, permissions, service connections, variable groups, artifact feeds, teams, groups and users as Kubernetes objects, made with Krateo's oasgen-provider. Give the installation a short name, at most 11 characters, for example ado. With longer names some resource types don't become ready (oasgen-provider 1.22.0 to 1.25.0)."
+      "description": "Operator for Azure DevOps: projects, Git repositories, pipelines, permissions, service connections, variable groups, artifact feeds, teams, groups and users as Kubernetes objects, made with Krateo's oasgen-provider. Give the installation a short name, at most 11 characters, for example ado. Longer names need oasgen-provider 1.24.2, and a few lengths don't work there either: see the README."
     },
     "azuredevops-provider-kog-config": {
       "level": "beta",
-      "version": "0.35.0",
-      "date": "2026-12-26",
-      "digest": "a85fff46dc139a60cea9a6ccde6eddc5919410f76424642176892664626266a3",
-      "tested": "Published chart installed through Krateo core-provider 2.13.193 with oasgen-provider 1.24.0 on a kind cluster (Kubernetes 1.36.4), together with azuredevops-provider-kog 0.35.0, and used against a real Azure DevOps organisation. Of its Configurations only those of these kinds were used: Environment, GitPush, GitRepository, Pipeline, PipelinePermission, TeamProject. Updated from 0.34.1. Removed again through Krateo; the whole cluster was compared before and after, and the comparison found a planted object first. What stayed was only what the README names. With oasgen-provider 1.22.0 it was installed, updated from 0.34.1 and removed against a stand-in for Azure DevOps, not the real one.",
+      "version": "0.36.0",
+      "date": "2026-12-29",
+      "digest": "b6551845122d3e969aab5ff05917c613ef9d46c95778cb3410628b7ac5f75fb0",
+      "tested": "Published package installed through Krateo core-provider 2.13.194 with oasgen-provider 1.24.2 on a kind cluster (Kubernetes 1.36.4), together with azuredevops-provider-kog 0.36.0, and used against a real Azure DevOps Services organisation. Of its Configurations only those of these kinds were used: Environment, GitPush, GitRepository, Pipeline, PipelinePermission, TeamProject. Updated from 0.35.0. Removed again through Krateo; the whole cluster was compared before and after, and the comparison found a planted object first. What stayed was only what the README names.",
       "written-by": "session azuredevops-provider-kog",
       "started-by": "session azuredevops-provider-kog"
     },
@@ -1380,7 +1381,8 @@
       "marks": {
         "kind": "operator",
         "display-name": "GitHub operator",
-        "manages": "github"
+        "manages": "github",
+        "settings-chart": "github-provider-kog-config"
       },
       "hold": "can come with the platform; back in the list once the portal can tell"
     },
@@ -1409,7 +1411,10 @@
       "digest": "fea33fecd69f72903e460522d3401d569784954b29332ea7372004a11f387de9",
       "tested": "The published package installed and removed through Krateo core-provider 2.13.187 with oasgen-provider 1.24.0 in a kind cluster (Kubernetes 1.37.0). Both kinds became ready and an order was accepted as a server dry run. A second installation in another namespace is refused, and deleting it leaves the first untouched. The whole cluster was compared before and after, and the comparison found a planted object first. What stayed was only what the README names; a new installation works with it there, and the README's commands remove it. Before it was published, the same templates created, changed and deleted a FREE cluster with a node pool of up to two machines on the real OVHcloud. The published package itself was not used there.",
       "written-by": "session blueprints",
-      "started-by": "session blueprints"
+      "started-by": "session blueprints",
+      "marks": {
+        "settings-chart": "ovhcloud-provider-kog-config"
+      }
     },
     "ovhcloud-provider-kog-config": {
       "level": "alpha",

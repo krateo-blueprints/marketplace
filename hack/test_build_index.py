@@ -47,9 +47,10 @@ class Statements(unittest.TestCase):
         self.assertEqual(kept["entries"]["demo"][0]["description"], "Tested on AWS in one size.")
 
     def test_a_record_marks_an_operator_that_does_not_say_it_is_one(self):
-        marked = {**RECORD, "marks": {"kind": "operator", "display-name": "Demo operator"}}
+        marked = {**RECORD, "marks": {"kind": "operator", "display-name": "Demo operator", "settings-chart": "demo-config"}}
         self.assertEqual(entry({}, marked)["krateo.io/kind"], "operator")
         self.assertEqual(entry({}, marked)["krateo.io/display-name"], "Demo operator")
+        self.assertEqual(entry({}, marked)["krateo.io/settings-chart"], "demo-config")
         self.assertEqual(entry({"krateo.io/kind": "operator"}, marked)["krateo.io/kind"], "operator")
         self.assertNotIn("krateo.io/kind", entry({}))
         with self.assertRaises(SystemExit):  # the package says something else about itself

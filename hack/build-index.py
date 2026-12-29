@@ -103,7 +103,7 @@ def shorten(entry):
 UNPROVEN = re.compile(r"\b(not|never|un)[ -]?(yet )?(been )?(yet )?(proven|tested)\b", re.I)
 # The portal shows an entry of the operators list only with krateo.io/kind: operator, and only then says "already installed" instead of offering
 # a second one. A package released before these marks existed gets them from its record. They never replace what the package says itself.
-MARKS = {"kind": {"operator", "definitions"}, "display-name": None, "manages": None, "provides-component": None, "definitions-chart": None}
+MARKS = {"kind": {"operator", "definitions"}, "display-name": None, "manages": None, "provides-component": None, "definitions-chart": None, "settings-chart": None}
 OUR_STATEMENTS = {"krateo.io/certified", "krateo.io/maturity", "krateo.io/tested-on", "krateo.io/tested-until"}
 
 
